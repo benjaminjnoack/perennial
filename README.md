@@ -1,38 +1,76 @@
 # perennial
 
-An effect for the Daisy
+The daisy that comes back: a mono guitar delay for the Daisy
 [Seed3](https://daisy.audio/products/seed3) in the
-[Seed3 Pedal dev kit](https://daisy.audio/products/seed3-development-kit-pedal) on flowerbox, started from flowerbox
-v0.1.0-4-gc345d7b on 2026-12-27. What it does: (to be written).
+[Seed3 Pedal dev kit](https://daisy.audio/products/seed3-development-kit-pedal), with
+three types on SW1: **analog** (bucket brigade), **standard** (digital) and
+**tape**. Its controls follow
+[verb-garden](https://github.com/benjaminjnoack/verb-garden)'s and
+[daisy-driver](https://github.com/benjaminjnoack/daisy-driver)'s, and LED2
+shows SW1's position in the same colours. Started from flowerbox
+v0.1.0-4-gc345d7b on 2026-12-27.
+
+Chain: analog | standard | tape → tone → mix with dry → level → limiter. All
+three delays run all the time on the same input and SW1 picks which one is
+heard, with a 20 ms crossfade, so switching type keeps the echoes and doesn't
+click.
+
+| | Analog | Standard | Tape |
+|---|---|---|---|
+| Each repeat | Darker: 3 kHz low-pass, 12 dB/octave, going down to 1.9 kHz at 1 s | The same, only quieter | A little darker and thinner: 5 kHz low-pass and 100 Hz high-pass, 6 dB/octave |
+| Saturation | Soft | None | Soft, slightly asymmetric |
+| Turning the time | Bends the pitch, quickly | Fades to the new time | Bends the pitch, slowly, like a motor changing speed |
+| Wobble (VR4) | A slow sine, up to ±20 cents | None | Wow, flutter and random drift |
+
+The analog type has no model of a bucket brigade's compander or clock noise.
+No modules from DaisySP's LGPL part.
 
 ## Controls
 
 | Control | Function |
 |---------|----------|
-| Knobs VR1-VR6 | (to be designed; remote names in `effect.cpp`) |
-| Toggle SW3 | Effect on (lever away from the USB-C ports) / bypass |
+| Knob 1 (VR1) | Level while the effect is on, dry and echoes together: silent fully down, 0 dB at noon, +12 dB fully up. The output is clean up to 1.0 V peak and limited to 1.5 V. As verb-garden |
+| Knob 2 (VR2) | Mix: fully down = dry, fully clockwise = echoes only. Equal-power, as verb-garden |
+| Knob 3 (VR3) | Repeats: one echo fully down, more as it goes up. Standard always dies away. **Analog and tape run away in the last tenth:** they feed themselves, even from the noise, and sound until you turn VR3 down or switch the effect off |
+| Knob 4 (VR4) | Wobble: movement of the pitch, for analog and tape. Does nothing in standard |
+| Knob 5 (VR5) | Time: 40 ms to 1 s, log scale, 200 ms at noon |
+| Knob 6 (VR6) | Tone: low-pass on the echoes, 800 Hz (dark) to 12 kHz (bright). As verb-garden |
+| Footswitch FSW1 | Tap tempo: two or more taps, 40 ms to 2 s apart, set the time. VR5 takes over again when turned |
+| Toggle SW1 (3-position) | Type: analog (lever towards the USB-C ports) / standard (centre) / tape (away from them) |
+| Toggle SW3 | Effect on (lever away from the USB-C ports) / bypass. Bypass cuts the echoes and stops a runaway |
 | Toggle SW2 | Local (lever away from the USB-C ports) / remote (towards them) |
 | LED1 (red) | Lit while the effect is on |
+| LED2 (RGB) | Type: blue analog, green standard, red tape. It dips once per delay time, if that is 100 ms or more |
 | Seed3 user LED (on the module) | Remote-control traffic |
 
-Connections: guitar into IN LEFT (J2); OUT LEFT (J3) and OUT RIGHT (J5).
-9 V centre-negative supply on the barrel jack. Seed3's own USB-C for
-flashing only.
+Connections: guitar into IN LEFT (J2); OUT LEFT (J3) and OUT RIGHT (J5)
+carry the same signal. 9 V centre-negative supply on the barrel jack.
+Seed3's own USB-C only to install the bootloader.
+
+**Where to put it:** not in the loop of a noise suppressor such as the BOSS
+NS-2. The gate mutes the pedal's output while the echoes go on inside it, so
+they come back when the gate opens for the next note (heard on verb-garden).
+Put the delay after the suppressor.
+
+Keep the amp off while powering, restarting or flashing the pedal
+([flowerbox/docs/pedal-kit.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/pedal-kit.md)).
 
 ## Remote control
 
-Over USB serial on the kit's J7, SW2 on remote. Commands: `id`, `mode`,
-`get`, `set <knob> <0..1>`, `set fx on|off`, `stream <hz>`, `help`
-([flowerbox/docs/remote-control.md](flowerbox/docs/remote-control.md)).
+Over USB serial on the kit's J7, SW2 on remote
+([flowerbox/docs/remote-control.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/remote-control.md)).
+
+| Command | Effect |
+|---------|--------|
+| `id`, `mode`, `get`, `stream <hz>`, `cpu`, `help` | As in flowerbox |
+| `set <knob> <0..1>` | `level`, `mix`, `repeats`, `wobble`, `time` or `tone` |
+| `set fx on\|off` | Effect on / bypass (SW3's job in local mode) |
+| `set type analog\|standard\|tape` | Delay type (SW1's job in local mode) |
+| `set tap a\|b` | Each change is one tap (FSW1's job in local mode). After tapping, `time` counts again once it moves by more than 0.02 |
 
 ```sh
 .venv/bin/python flowerbox/tools/bench/pedal_remote.py get
 ```
-
-## Versions
-
-[CHANGELOG.md](CHANGELOG.md). How to make a release:
-[flowerbox/docs/releasing.md](flowerbox/docs/releasing.md).
 
 ## Build and flash
 
@@ -46,11 +84,30 @@ make test                  # the same, then the bench tests
 
 The pedal runs from SRAM under the Daisy Bootloader. If `make flash` can't
 reach it (another firmware, or a crash), press and release RESET, tap BOOT
-while the Seed3's USER LED pulses, and run it again. `make test` needs the
-bench setup in [flowerbox/docs/testing.md](flowerbox/docs/testing.md).
-
-See [flowerbox/docs/flashing.md](flowerbox/docs/flashing.md). To move to a
+while the Seed3's USER LED pulses, and run it again. See
+[flowerbox/docs/flashing.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/flashing.md). To move to a
 newer flowerbox: `flowerbox/tools/update.sh`.
+
+`make test` needs the bench setup and SW2 on remote
+([flowerbox/docs/testing.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/testing.md)) and takes under
+three minutes. Besides the tests every pedal shares, it checks each type's
+time, repeats, filters, wobble and runaway, tapping, that echoes survive a
+type change and stop in bypass, mix, level and its limit, tone, the noise and
+the CPU load.
+
+## Layout
+
+| Path | What |
+|------|------|
+| `effect.cpp` | Knob names, the `type` and `tap` settings, tap tempo, the chain, LED2 in `UpdateUi` |
+| `echo.cpp`, `echo.h` | The three delays |
+| `delay.h` | The delay line they use |
+| `Makefile` | `TARGET`, the extra source; includes `flowerbox/pedal.mk` |
+| `flowerbox/` | flowerbox, pinned |
+| `tests/` | Bench tests, run by `make test` |
+| `CHANGELOG.md` | What changed in each version |
+| `STATUS.md` | The dated log of what was tried on hardware |
+| `bench/` | This pedal's captures and `MANIFEST.md` |
 
 ## Status
 
@@ -61,4 +118,3 @@ What was tried on hardware and what happened, dated: [STATUS.md](STATUS.md).
 MIT: [LICENSE](LICENSE). [flowerbox](https://github.com/benjaminjnoack/flowerbox/blob/main/LICENSE) is MIT too. The
 libraries it brings keep their own licenses: libDaisy and DaisySP are MIT,
 and libDaisy includes ST and Arm code under their own terms.
-Modules from DaisySP-LGPL, if the effect uses any, are LGPL-2.1.
