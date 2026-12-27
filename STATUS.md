@@ -9,7 +9,7 @@ commit, what was tried and what happened, with links to the captures in
   place of verb-garden 1.0.0, standard setup, no amp. `make test`: 22 passed;
   gain +0.20 dB, THD 0.07%, noise 0.21 mV rms
   ([results](bench/2026-12-27-0911-test-results.csv), [manifest](bench/MANIFEST.md)).
-- 2026-12-27 09:15-09:46: **the three delays on the bench**, flashed over J7,
+- 2026-12-27 09:15-09:41: **the three delays on the bench**, flashed over J7,
   standard setup, no amp. 43b22f9 first, then f2b64db (only the tests differ).
   - `make test` on f2b64db: 55 passed
     ([results](bench/2026-12-27-0939-test-results.csv)). Time within 0.6 ms
@@ -41,3 +41,4 @@ commit, what was tried and what happened, with links to the captures in
   Not checked: a guitar, an amp, the controls by hand, FSW1, SW1's direction,
   the LEDs, clicks when changing type or time, a cold start, the 1 kHz tone in
   an FX loop.
+  Left on the board: 73f98d5, the same firmware source as f2b64db.
