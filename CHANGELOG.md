@@ -3,15 +3,18 @@
 What changed in each version, newest first, in the format of
 [Keep a Changelog](https://keepachangelog.com/). Each section becomes that
 version's release notes: write it for people who play the pedal
-([flowerbox/docs/releasing.md](flowerbox/docs/releasing.md)).
+([flowerbox/docs/releasing.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/releasing.md)).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-27
 
-A mono guitar delay with three types.
+The first numbered version: a mono guitar delay with three types.
 
 - **Analog, standard and tape** on SW1. Changing type keeps the echoes.
 - **Time:** 40 ms to 1 s on a knob, or up to 2 s by tapping FSW1.
-- **Repeats:** from one echo to many; analog and tape run away at the top.
+- **Repeats:** from one echo to many. Analog and tape run away in the last
+  tenth of the knob, even with nothing plugged in: turn the level down before
+  trying it.
 - **Wobble:** moves the pitch of the analog and tape echoes.
-- **Tone, mix and level**, with a limiter at about 1.5 V.
+- **Tone, mix and level:** low-pass on the echoes; dry to echoes only; silent
+  to +12 dB, with a limiter at about 1.5 V.
 - Every control can also be set over USB.
