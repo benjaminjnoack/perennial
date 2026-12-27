@@ -69,7 +69,28 @@ class Standard
     float fade_   = 0.0f; // 0: only now_
 };
 
-// Until they are written:
-using Analog = Standard;
-using Tape   = Standard;
+// Bucket brigade: each repeat darker and softly saturated, the more so the
+// longer the delay. Turning the time bends the pitch.
+class Analog
+{
+  public:
+    void  Init(float* buf);
+    void  SetRepeats(float knob);
+    void  SetWobble(float knob);
+    void  SetTime(float samples);
+    float Process(float in, float gate);
+
+  private:
+    Line          line_;
+    daisysp::Svf  low_pass_;
+    OnePole       low_cut_;
+    Lfo           lfo_;
+    float         gain_   = 0.0f;
+    float         depth_  = 0.0f; // samples
+    float         target_ = 9600.0f;
+    float         pos_    = 9600.0f;
+};
+
+// Until it is written:
+using Tape = Standard;
 } // namespace echo
