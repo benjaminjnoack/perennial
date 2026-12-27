@@ -63,11 +63,14 @@ def echo_at(env, fs, ms, width=0.3):
 @pytest.mark.parametrize("knob", [0.0, 0.5, 1.0])
 @pytest.mark.parametrize("kind", TYPES)
 def test_time(pedal, bench, check, kind, knob):
-    """One echo, 40 ms to 1 s later. The filters add under 0.5 ms."""
+    """One echo, 40 ms to 1 s later. The filters add under 0.5 ms. Tape
+    changes speed slowly: from 1 s to 40 ms it is still 8 ms off after 1 s."""
     pedal.set("type", kind)
     pedal.set("mix", 0.4)
     pedal.set("time", knob)
     want = knob_ms(knob)
+    if kind == "tape":
+        time.sleep(2)
     env, fs = envelope(bench.dev, max(0.25, 1.6 * want / 1000), periods=2.5)
     ms, _ = echo_at(env, fs, want)
     check("error_ms", ms - want, -2, 2)
@@ -134,19 +137,20 @@ def test_full_repeats(pedal, bench, check, kind):
     pedal.set("repeats", 1.0)
     bench.tone(freq=700)
     bench.dev.tone_off()
-    time.sleep(8)
+    time.sleep(5)  # 125 times round the loop
+    if kind == "standard":
+        check("left_mv", 1000 * bench.noise()["rms"], 0, 0.6)
+        return
     peaks = []
     for _ in range(2):
         x, _ = capture(bench.dev, 0.5)
         peaks.append(np.max(np.abs(x)))
-        time.sleep(3)
-    if kind == "standard":
-        check("left_mv", 1000 * peaks[1], 0, 3)
-        return
+        time.sleep(1)
     check("peak_v", peaks[1], *RUNAWAY_V[kind])
     check("growth", peaks[1] / peaks[0], 0.7, 1.4)
     pedal.set("fx", "off")
     time.sleep(0.5)
+    pedal.set("repeats", 0.8)  # at 1 it would start again from the noise
     pedal.set("fx", "on")
     check("after_off_mv", 1000 * bench.noise()["rms"], 0, 0.6)
 
