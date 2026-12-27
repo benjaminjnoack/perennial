@@ -91,6 +91,30 @@ class Analog
     float         pos_    = 9600.0f;
 };
 
-// Until it is written:
-using Tape = Standard;
+// Tape: a little darker and thinner each time, slightly asymmetric
+// saturation, wow and flutter. Changes speed slowly, like a motor.
+class Tape
+{
+  public:
+    void  Init(float* buf);
+    void  SetRepeats(float knob);
+    void  SetWobble(float knob) { depth_ = knob * knob; }
+    void  SetTime(float samples) { target_ = samples; }
+    float Process(float in, float gate);
+
+  private:
+    float Wobble();
+
+    Line     line_;
+    OnePole  low_pass_;
+    OnePole  low_cut_;
+    Lfo      wow_;
+    Lfo      flutter_;
+    OnePole  drift_[2];
+    uint32_t noise_  = 1;
+    float    gain_   = 0.0f;
+    float    depth_  = 0.0f; // 0..1
+    float    target_ = 9600.0f;
+    float    pos_    = 9600.0f;
+};
 } // namespace echo

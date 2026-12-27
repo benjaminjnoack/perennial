@@ -152,4 +152,75 @@ float Analog::Process(float in, float gate)
     line_.Write(Saturate(in + gate * gain_ * out));
     return out;
 }
+
+// -------------------------------------------------------------------- Tape
+
+namespace
+{
+constexpr float kTapeHz       = 5000.0f;
+constexpr float kTapeLowCutHz = 100.0f;
+// The two first-order filters never pass more than 1 / 1.02 (at 707 Hz):
+// make up for it, so that the loop gain is what LoopGain() says.
+constexpr float kTapeMakeup = 1.0f + kTapeLowCutHz / kTapeHz;
+
+constexpr float kWowHz        = 0.7f;
+constexpr float kWowDepth     = Depth(0.0058f, kWowHz); // 10 cents
+constexpr float kFlutterHz    = 6.0f;
+constexpr float kFlutterDepth = Depth(0.0035f, kFlutterHz); // 6 cents
+// Drift: noise through two low-passes. They leave an rms of 0.0040 for
+// noise between -1 and 1, so this makes 15 samples rms.
+constexpr float kDriftHz    = 1.5f;
+constexpr float kDriftDepth = 15.0f / 0.0040f;
+
+constexpr float kTapeGlide = 1.0f / (0.250f * kSampleRate);
+
+// The saturation's working point, in units of kSatLevel, off centre for a
+// little second harmonic. kBiasSlope is SoftClip's slope there.
+constexpr float kBias      = 0.2f;
+constexpr float kBiasDen   = 27.0f + 9.0f * kBias * kBias;
+constexpr float kBiasOut   = kBias * (27.0f + kBias * kBias) / kBiasDen;
+constexpr float kBiasSlope = ((27.0f + 3.0f * kBias * kBias) * kBiasDen
+                              - 18.0f * kBias * kBias * (27.0f + kBias * kBias))
+                             / (kBiasDen * kBiasDen);
+
+float SaturateTape(float x)
+{
+    const float y = daisysp::SoftClip(x / kSatLevel + kBias) - kBiasOut;
+    return y * (kSatLevel / kBiasSlope);
+}
+} // namespace
+
+void Tape::Init(float* buf)
+{
+    line_.Init(buf, kLineSamples);
+    low_pass_.SetFreq(kTapeHz);
+    low_cut_.SetFreq(kTapeLowCutHz);
+    wow_.SetFreq(kWowHz);
+    flutter_.SetFreq(kFlutterHz);
+    drift_[0].SetFreq(kDriftHz);
+    drift_[1].SetFreq(kDriftHz);
+}
+
+void Tape::SetRepeats(float knob)
+{
+    gain_ = kTapeMakeup * LoopGain(knob);
+}
+
+float Tape::Wobble()
+{
+    noise_            = noise_ * 1664525u + 1013904223u; // Numerical Recipes' LCG
+    const float white = static_cast<float>(static_cast<int32_t>(noise_)) / 2147483648.0f;
+    const float drift = drift_[1].Low(drift_[0].Low(white));
+    return kWowDepth * wow_.Process() + kFlutterDepth * flutter_.Process()
+           + kDriftDepth * drift;
+}
+
+float Tape::Process(float in, float gate)
+{
+    pos_            = Glide(pos_, target_, kTapeGlide, 1.0f, 0.5f);
+    const float raw = line_.TapFrac(pos_ + depth_ * Wobble());
+    const float out = low_cut_.High(low_pass_.Low(raw));
+    line_.Write(SaturateTape(in + gate * gain_ * out));
+    return out;
+}
 } // namespace echo
