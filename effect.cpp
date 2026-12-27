@@ -1,47 +1,288 @@
-// The pedal's effect: a clean passthrough to start from. Replace it with
-// the pedal's DSP (flowerbox/docs/daisysp.md lists DaisySP modules and how
-// to adapt the DaisySP demos to mono guitar). The interface is
-// flowerbox/core/effect.h; nothing here may block.
+// perennial: a mono delay with three types on SW1: analog (bucket brigade),
+// standard (digital) and tape. The interface is flowerbox/core/effect.h. Its
+// controls follow the other pedals': VR1 level, VR2 mix, VR6 tone, LED2
+// showing SW1's position in daisy-driver's colours.
+//
+// Signal chain:
+//   guitar -> low cut (20 Hz) -> analog | standard | tape -> tone
+//   -> mix with dry -> level -> limiter
+// All three delays (echo.h) run all the time on the same input; SW1 chooses
+// which one is heard, with a 20 ms crossfade, so changing type keeps the
+// echoes of what was just played and doesn't click.
+//
+// While the effect is off, nothing goes into the delays and their feedback
+// is off, so they empty within one delay time: switching on starts clean,
+// and switching off stops a runaway.
 #include "effect.h"
+#include "daisysp.h"
+#include "pedal_devkit.h"
+#include "echo.h"
+#include <cmath>
+
+using namespace daisysp;
 
 namespace effect
 {
-// Rename to what each knob does, e.g. "drive", "tone". Keep them short,
-// lower case, no spaces: they are remote-control parameter names.
 const char* const kKnobNames[kNumKnobs]
-    = {"vr1", "vr2", "vr3", "vr4", "vr5", "vr6"};
+    = {"level", "mix", "repeats", "wobble", "time", "tone"};
 
-// Settings beyond the knobs and SW3 (core/effect.h): SW1, the tactile
-// buttons, the footswitches, or remote-only test switches. None here. For
-// example, a mid-frequency switch on SW1 and a level-matching test switch:
-//
-//   const char* const kMidf[]  = {"750", "1160", "1800", nullptr};
-//   const char* const kOnOff[] = {"off", "on", nullptr};
-//   const Setting     kSettings[] = {
-//       {"midf", Source::kSw1, kMidf, 1},     // Params::setting[0]
-//       {"match", Source::kRemote, kOnOff, 1}, // Params::setting[1]
-//       {},
-//   };
-const Setting kSettings[] = {{}};
+enum Knob
+{
+    KNOB_LEVEL,   // VR1, pot[0]
+    KNOB_MIX,     // VR2, pot[1]
+    KNOB_REPEATS, // VR3, pot[2]
+    KNOB_WOBBLE,  // VR4, pot[3]
+    KNOB_TIME,    // VR5, pot[4]
+    KNOB_TONE,    // VR6, pot[5]
+};
+
+// Settings (flowerbox/core/effect.h), in Params::setting order:
+//   type: SW1. Index 0 (analog) with the lever towards the USB-C ports, 1
+//         (standard) centre, 2 (tape) away from them
+//         (flowerbox/docs/pedal-kit.md "Controls in firmware").
+//   tap:  FSW1, tap tempo. The values mean nothing: every change is a tap.
+enum SettingIndex
+{
+    SET_TYPE,
+    SET_TAP,
+};
+const char* const kTypeNames[] = {"analog", "standard", "tape", nullptr};
+const char* const kTapNames[]  = {"a", "b", nullptr};
+const Setting     kSettings[]  = {
+    {"type", Source::kSw1, kTypeNames, 1},
+    {"tap", Source::kFsw1, kTapNames, 0},
+    {},
+};
+
+namespace
+{
+constexpr int kNumTypes = 3;
+
+// 3 x 388 KB, in the SDRAM: too long for the memory inside the chip. SDRAM
+// works only after hw.Init(); the delays' Init clears it.
+float DSY_SDRAM_BSS line_memory[kNumTypes][echo::kLineSamples];
+echo::Analog        analog;
+echo::Standard      standard;
+echo::Tape          tape;
+
+// Type crossfade: each type's gain moves towards 1 (selected) or 0 at
+// this rate per sample: 20 ms at 48 kHz.
+constexpr float kTypeFadeStep        = 1.0f / 960.0f;
+int             type                 = 1;
+float           type_gain[kNumTypes] = {0.0f, 1.0f, 0.0f};
+
+// Whether the effect is on, from UpdateUi (main loop) for the audio code,
+// and the gate it opens and closes in 5 ms.
+volatile bool   effect_on = false;
+constexpr float kGateStep = 1.0f / 240.0f;
+float           gate      = 0.0f;
+
+// Output levels, as fractions of full scale, which is about 2.94 V peak at J3
+// (flowerbox/docs/pedal-kit.md "Measured full scale"). verb-garden's values:
+//   kLevelKnee: the limiter leaves everything below this alone.
+//   kLevelMax:  it rounds off the rest and never passes this.
+constexpr float kFullScaleVolts = 2.94f;
+constexpr float kLevelKnee      = 1.0f / kFullScaleVolts;
+constexpr float kLevelMax       = 1.5f / kFullScaleVolts;
+
+float         level    = 1.0f; // output level (VR1)
+float         dry_gain = 1.0f; // equal-power mix (VR2)
+float         wet_gain = 0.0f;
+echo::OnePole low_cut;         // keeps DC out of the delays
+echo::OnePole tone;            // low-pass on the echoes (VR6)
+
+// Knob 0..1 -> value on a logarithmic scale from lo to hi
+float KnobToLog(float knob, float lo, float hi)
+{
+    return lo * powf(hi / lo, knob);
+}
+
+// Straight up to kLevelKnee, then bends over to kLevelMax. SoftClip starts
+// with a slope of 1 and stays within +-1 (DaisySP Source/Utility/dsp.h:242).
+float Limit(float x)
+{
+    const float a = fabsf(x);
+    if(a <= kLevelKnee)
+        return x;
+    constexpr float range = kLevelMax - kLevelKnee;
+    return copysignf(kLevelKnee + range * SoftClip((a - kLevelKnee) / range), x);
+}
+
+// ------------------------------------------------------------- delay time
+
+// VR5 or taps on FSW1, whichever was used last. Update() runs once per
+// audio block, which is 1 ms, and so counts milliseconds.
+class DelayTime
+{
+  public:
+    // Returns the delay in ms.
+    float Update(float knob, int tap)
+    {
+        now_++;
+        if(tap != last_tap_)
+        {
+            // The first reading isn't a tap
+            if(last_tap_ >= 0)
+                Tap(knob);
+            last_tap_ = tap;
+        }
+        // VR5 takes over from the taps once it is really turned; otherwise
+        // it only has to move by more than its noise. That noise would
+        // restart Standard's crossfade all the time.
+        if(fabsf(knob - held_knob_) > (tapped_ ? 0.02f : 0.003f))
+        {
+            held_knob_ = knob;
+            tapped_    = false;
+            ms_        = KnobToLog(knob, 40.0f, 1000.0f);
+        }
+        return ms_;
+    }
+
+  private:
+    static constexpr uint32_t kMinMs = 40; // closer together is no tap
+    static constexpr uint32_t kMaxMs = 2000;
+
+    void Tap(float knob)
+    {
+        const uint32_t gap = now_ - tap_at_;
+        if(tap_at_ != 0 && gap < kMinMs)
+            return;
+        tap_at_ = now_;
+        if(gap > kMaxMs || gap == now_)
+        {
+            count_ = 0; // the first tap of a new tempo
+            return;
+        }
+        // The mean of the gaps so far, unless this one is a new tempo; after
+        // four, the older ones fade out.
+        const float g = static_cast<float>(gap);
+        if(count_ == 0 || fabsf(g - mean_) > 0.25f * mean_)
+        {
+            count_ = 1;
+            mean_  = g;
+        }
+        else
+        {
+            if(count_ < 4)
+                count_++;
+            mean_ += (g - mean_) / static_cast<float>(count_);
+        }
+        ms_        = mean_;
+        tapped_    = true;
+        held_knob_ = knob;
+    }
+
+    uint32_t now_       = 0;
+    uint32_t tap_at_    = 0; // 0: never
+    int      last_tap_  = -1;
+    int      count_     = 0; // gaps in mean_
+    float    mean_      = 0.0f;
+    bool     tapped_    = false;
+    float    held_knob_ = -1.0f;
+    float    ms_        = 200.0f;
+};
+DelayTime      delay_time;
+volatile float delay_ms = 200.0f; // for LED2
+} // namespace
 
 void Init(float sample_rate)
 {
-    (void)sample_rate;
+    (void)sample_rate; // echo::kSampleRate; core runs at 48 kHz
+    analog.Init(line_memory[0]);
+    standard.Init(line_memory[1]);
+    tape.Init(line_memory[2]);
+    low_cut.SetFreq(20.0f);
 }
 
 void SetParams(const Params& p)
 {
-    (void)p; // knobs are read and reported, but not used yet
+    const float* k = p.knob;
+
+    // VR1: level, a square law: silent fully down, 0 dB at noon, +12 dB
+    // fully up, as on the other pedals.
+    level = 4.0f * k[KNOB_LEVEL] * k[KNOB_LEVEL];
+
+    // VR2: mix, equal-power, as on verb-garden.
+    const float mix_angle = k[KNOB_MIX] * HALFPI_F;
+    dry_gain              = cosf(mix_angle);
+    wet_gain              = sinf(mix_angle);
+
+    // VR3: repeats
+    analog.SetRepeats(k[KNOB_REPEATS]);
+    standard.SetRepeats(k[KNOB_REPEATS]);
+    tape.SetRepeats(k[KNOB_REPEATS]);
+
+    // VR4: wobble; Standard has none
+    analog.SetWobble(k[KNOB_WOBBLE]);
+    tape.SetWobble(k[KNOB_WOBBLE]);
+
+    // VR5: time, 40 ms to 1 s; or FSW1, up to 2 s
+    const float ms = delay_time.Update(k[KNOB_TIME], p.setting[SET_TAP]);
+    delay_ms       = ms;
+    const float samples
+        = fclamp(ms * 0.001f * echo::kSampleRate, echo::kMinDelay, echo::kMaxDelay);
+    analog.SetTime(samples);
+    standard.SetTime(samples);
+    tape.SetTime(samples);
+
+    // VR6: tone. Fully down = dark (800 Hz), fully clockwise = bright (12 kHz).
+    tone.SetFreq(KnobToLog(k[KNOB_TONE], 800.0f, 12000.0f));
+
+    type = p.setting[SET_TYPE];
 }
 
 float Process(float in)
 {
-    return in;
+    gate = effect_on ? fminf(gate + kGateStep, 1.0f) : fmaxf(gate - kGateStep, 0.0f);
+
+    const float x = gate * low_cut.High(in);
+    const float out[kNumTypes]
+        = {analog.Process(x, gate), standard.Process(x, gate), tape.Process(x, gate)};
+
+    float wet = 0.0f;
+    for(int i = 0; i < kNumTypes; i++)
+    {
+        float& g = type_gain[i];
+        g        = i == type ? fminf(g + kTypeFadeStep, 1.0f) : fmaxf(g - kTypeFadeStep, 0.0f);
+        wet += g * out[i];
+    }
+    wet = tone.Low(wet);
+
+    return Limit((dry_gain * in + wet_gain * wet) * level);
 }
 
-// Optional: LED2 and other indicators, from the main loop. Uncomment and
-// include "pedal_devkit.h" to use it.
-// void UpdateUi(daisy::pedal_devkit::Hardware& hw, const Params& p, bool on)
-// {
-// }
+// The delays work on the SDRAM, and one burst of that per audio block repeats
+// at 1 kHz, which can be heard in an amp's FX loop, in bypass too
+// (flowerbox/docs/fx-loop-tone.md). So spread it out.
+bool SpreadWork()
+{
+    return true;
+}
+
+// LED2 shows the delay type, in daisy-driver's colours for the same
+// positions of SW1: blue analog, green standard, red tape. It dips once per
+// delay time, down to 100 ms; below that it would only flicker.
+void UpdateUi(daisy::pedal_devkit::Hardware& hw, const Params& p, bool on)
+{
+    effect_on = on;
+
+    static uint32_t beat_at  = 0;
+    static int      last_tap = 0;
+    const uint32_t  now      = daisy::System::GetNow(); // ms since start
+    const uint32_t  period   = static_cast<uint32_t>(delay_ms + 0.5f);
+    if(p.setting[SET_TAP] != last_tap || now - beat_at >= 2 * period)
+        beat_at = now; // in step with the taps
+    else if(now - beat_at >= period)
+        beat_at += period;
+    last_tap = p.setting[SET_TAP];
+
+    const bool  dip        = period >= 100 && now - beat_at < 50;
+    const float brightness = dip ? 0.3f : 1.0f; // Led::Set cubes it
+                                                // (libDaisy src/hid/led.cpp:32)
+    const int t = p.setting[SET_TYPE];
+    hw.led2.Set(t == 2 ? brightness : 0.0f,
+                t == 1 ? brightness : 0.0f,
+                t == 0 ? brightness : 0.0f); // red, green, blue
+    hw.led2.Update();
+}
 } // namespace effect
