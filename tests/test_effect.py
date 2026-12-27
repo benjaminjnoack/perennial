@@ -1,6 +1,9 @@
 """Bench tests of the delays (README.md "Controls"), run by `make test`
 after the tests every pedal shares: flowerbox/docs/testing.md.
 
+The limits are from runs on 2026-12-27, which hardly differed: only tape's
+random wobble moved by more than a few percent, 15.8 to 22.5 cents.
+
 Echoes are timed with a short burst that repeats once per capture. Filters
 are measured with noise, compared over whole bands with bypass or with
 another setting; it repeats every 81.92 ms, the length of one capture, so its
@@ -98,13 +101,14 @@ def test_tap(pedal, bench, check):
     check("knob_error_ms", echo_at(env, fs, knob_ms(0.6))[0] - knob_ms(0.6), -2, 2)
 
 
-REPEAT_RATIO = {"analog": 0.5, "standard": 0.4275, "tape": 0.5}
+# At the burst's 300 Hz tape's low cut takes a little more.
+REPEAT_RATIO = {"analog": 0.492, "standard": 0.4275, "tape": 0.478}
 
 
 @pytest.mark.parametrize("kind", TYPES)
 def test_repeats(pedal, bench, check, kind):
-    """The knob at 0.45: each echo is half as high as the one before (0.95
-    of the knob in standard). At 0 there is only one."""
+    """The knob at 0.45: each echo is about half as high as the one before
+    (0.95 of the knob in standard). At 0 there is only one."""
     pedal.set("type", kind)
     pedal.set("mix", 0.4)
     pedal.set("time", ms_knob(100))
@@ -139,7 +143,8 @@ def test_full_repeats(pedal, bench, check, kind):
     bench.dev.tone_off()
     time.sleep(5)  # 125 times round the loop
     if kind == "standard":
-        check("left_mv", 1000 * bench.noise()["rms"], 0, 0.6)
+        # A loop gain of 0.95 makes the noise 3 times as high: 0.51 to 0.54
+        check("left_mv", 1000 * bench.noise()["rms"], 0, 1.0)
         return
     peaks = []
     for _ in range(2):
@@ -301,7 +306,7 @@ def test_dry(pedal, bench, check):
     check("thd_pct", on["thd"] * 100, *BYPASS_THD_PCT)
 
 
-@pytest.mark.parametrize("kind,limit", [("analog", 1.0), ("standard", 0.15), ("tape", 2.5)])
+@pytest.mark.parametrize("kind,limit", [("analog", 0.5), ("standard", 0.15), ("tape", 2.5)])
 def test_echo_distortion(pedal, bench, check, kind, limit):
     """At normal playing level the saturation is slight."""
     pedal.set("type", kind)
@@ -356,4 +361,4 @@ def test_cpu_load(pedal, check):
     """All three types run all the time, whichever is heard."""
     pedal.set("wobble", 1.0)
     time.sleep(2.1)  # a full averaging window
-    check("load_pct", float(pedal.cpu()["load"].rstrip("%")), 0, 60)
+    check("load_pct", float(pedal.cpu()["load"].rstrip("%")), 0, 20)  # 11.8 to 11.9
