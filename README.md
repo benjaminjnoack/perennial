@@ -1,3 +1,5 @@
+<p align="center"><img src="images/perennial.svg" alt="A smiling daisy floating in space, with a line of smaller, fainter copies of itself in pale blue, green and red trailing back into a spiral galaxy" width="100%"></p>
+
 # perennial
 
 The daisy that comes back: a mono guitar delay for the Daisy
@@ -131,6 +133,8 @@ the CPU load.
 | `CHANGELOG.md` | What changed in each version |
 | `STATUS.md` | The dated log of what was tried on hardware |
 | `bench/` | This pedal's captures and `MANIFEST.md` |
+| `images/` | The README banner, `perennial.svg`, and a 640×360 crop of it, `perennial-640x360.png` |
+| `garden/` | The texts for the Daisy Community Garden |
 
 ## Status
 
