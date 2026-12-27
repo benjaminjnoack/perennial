@@ -9,3 +9,35 @@ commit, what was tried and what happened, with links to the captures in
   place of verb-garden 1.0.0, standard setup, no amp. `make test`: 22 passed;
   gain +0.20 dB, THD 0.07%, noise 0.21 mV rms
   ([results](bench/2026-12-27-0911-test-results.csv), [manifest](bench/MANIFEST.md)).
+- 2026-12-27 09:15-09:46: **the three delays on the bench**, flashed over J7,
+  standard setup, no amp. 43b22f9 first, then f2b64db (only the tests differ).
+  - `make test` on f2b64db: 55 passed
+    ([results](bench/2026-12-27-0939-test-results.csv)). Time within 0.6 ms
+    at 40 ms, 200 ms and 1 s, taps within 0.2 ms, filters within 0.41 dB of
+    their design. Wobble full up: analog ±20 cents, tape 16 to 23 (random),
+    standard none. Load 11.8%, no late blocks.
+  - Two failures on the way were the tests' fault: the tape hadn't reached
+    its new time yet, and at full repeats the loop started a new runaway from
+    the noise after switching on. A third run stopped because the computer went
+    to sleep; later runs were under `systemd-inhibit`.
+  - **The tests can fail:** a build with eleven deliberate errors failed 16
+    of 34, and two more with only the analog or only the tape low-pass wrong
+    failed on that filter (not committed). A wrong top of the tone knob (9
+    instead of 12 kHz) is caught by `test_character`, not by `test_tone`.
+  - **Peak output at J3**, time 40 ms, tone full up, 1 kHz. At 40 ms the 1 kHz
+    tone's echoes all add up, so this is the worst case for a steady note:
+
+    | State | Peak |
+    |---|---|
+    | Bypass, 150 mV in | 0.154 V |
+    | Standard, level, mix and repeats at noon, 150 mV in | 0.31 V |
+    | Runaway, no input, level at noon, mix full | analog 0.24 V, tape 0.37 V |
+    | Runaway, no input, level full | analog 0.97 V, tape 1.40 V |
+    | Level, mix and repeats full, 150 mV in | analog 0.91 V, standard 1.55 V, tape 1.50 V |
+    | Standard, all full, no input | 8 mV |
+
+    Captures: `bench/2026-12-27-0939-j3-*` and `bench/2026-12-27-0940-j3-*`,
+    [manifest](bench/MANIFEST.md).
+  Not checked: a guitar, an amp, the controls by hand, FSW1, SW1's direction,
+  the LEDs, clicks when changing type or time, a cold start, the 1 kHz tone in
+  an FX loop.
