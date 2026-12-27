@@ -46,7 +46,7 @@ The limiter leaves the output alone up to 1 V peak and holds it to about 1.5 V. 
 
 The firmware here is ready to flash, with no toolchain needed. **Disconnect the amp first.**
 
-**In Chrome or Edge:** use this page's flash button and follow its steps. There are two USB ports:
+**In Chrome or Edge:** use this page's flash button and follow its steps. They have been tried on the pedal kit. There are two USB ports:
 
 1. **The Seed3's own USB-C**, only to install the bootloader: the Daisy Bootloader v6.4 for external USB pins. If your Daisy already has that one, skip this.
 2. **The kit's own USB-C (J7)**, to flash the pedal. Tap RESET, then tap BOOT while the Seed3's USER LED pulses.

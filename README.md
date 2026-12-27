@@ -80,6 +80,10 @@ The latest version, ready to flash:
 **[perennial releases](https://github.com/benjaminjnoack/perennial/releases/latest)** (the file ending in
 `-seed3-pedal.bin`). No toolchain needed.
 
+The easiest way to flash it is from its page in the
+[Daisy Community Garden](https://bell.daisy.audio/garden), in Chrome or Edge:
+it installs the bootloader too, if needed. By hand:
+
 1. **Disconnect or switch off the amp:** flashing and restarting can send
    loud bursts to the output.
 2. The Seed3 needs the Daisy Bootloader v6.4 in its "external" version, which

@@ -58,3 +58,11 @@ commit, what was tried and what happened, with links to the captures in
   GitHub, flashed over J7: `id` reports `v1.0.0`, 55 passed
   (`make release-check`, results not saved). Standard setup, no amp. Not
   played; the effect is the one played earlier today. Left on the board.
+- 2026-12-27, by 11:11: **1.0.0 flashed from the Community Garden** (user; browser
+  and whether the bootloader was installed again not stated). `id`: `v1.0.0`,
+  the release's build time. Standard setup, no amp. `make test-only ANY=1`: 54
+  passed, 1 skipped (the start-up test), load 11.9%, no late blocks
+  ([results](bench/2026-12-27-1111-test-results.csv),
+  [manifest](bench/MANIFEST.md)). `ANY=1` because the checkout has the banner,
+  which the release hasn't; no firmware file differs. Not played on this
+  build. Left on the board: 1.0.0.
