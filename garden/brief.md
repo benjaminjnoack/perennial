@@ -1,0 +1,1 @@
+Three delays in one mono guitar pedal for the Daisy Seed3 Pedal dev kit: analog, standard and tape on a toggle, with tap tempo, repeats, wobble and tone.
