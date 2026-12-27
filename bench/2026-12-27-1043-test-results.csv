@@ -1,0 +1,89 @@
+test,outcome,quantity,value,lo,hi
+test_bypass.py::test_bypass_tone,passed,gain_db,0.19987,0.05,0.35
+test_bypass.py::test_bypass_tone,passed,thd_pct,0.077927,0,0.15
+test_bypass.py::test_bypass_ignores_the_knobs,passed,gain_change_db,0.0010168,-0.03,0.03
+test_bypass.py::test_bypass_is_quiet,passed,noise_mv_rms,0.20429,0,0.6
+test_bypass.py::test_bypass_is_quiet,passed,dc_mv,-1.34,-100,100
+test_remote.py::test_id,passed,,,,
+test_remote.py::test_help_lists_the_controls,passed,,,,
+test_remote.py::test_state_is_complete,passed,,,,
+test_remote.py::test_start_copies_the_hardware,passed,,,,
+test_remote.py::test_every_control_can_be_set,passed,,,,
+test_remote.py::test_bad_commands_are_refused[set {knob} 1.5],passed,,,,
+test_remote.py::test_bad_commands_are_refused[set {knob} -0.1],passed,,,,
+test_remote.py::test_bad_commands_are_refused[set {knob} abc],passed,,,,
+test_remote.py::test_bad_commands_are_refused[set {knob}],passed,,,,
+test_remote.py::test_bad_commands_are_refused[set fx maybe],passed,,,,
+test_remote.py::test_bad_commands_are_refused[set nonsense 1],passed,,,,
+test_remote.py::test_bad_commands_are_refused[nonsense],passed,,,,
+test_remote.py::test_bad_commands_are_refused[cpu foo],passed,,,,
+test_remote.py::test_bad_commands_are_refused[stream 101],passed,,,,
+test_remote.py::test_bad_commands_are_refused[command9],passed,,,,
+test_remote.py::test_bad_setting_values_are_refused,passed,,,,
+test_remote.py::test_stream,passed,lines_per_s,50,45,55
+test_remote.py::test_audio_callback_keeps_up,passed,period_cycles,4.798e+05,479000,481000
+test_remote.py::test_audio_callback_keeps_up,passed,peak_load_pct,12.566,0,90
+test_remote.py::test_audio_callback_keeps_up,passed,late_blocks,0,0,0
+test_effect.py::test_time[analog-0.0],passed,error_ms,0.19484,-2,2
+test_effect.py::test_time[analog-0.5],passed,error_ms,0.10438,-2,2
+test_effect.py::test_time[analog-1.0],passed,error_ms,-0.20811,-2,2
+test_effect.py::test_time[standard-0.0],passed,error_ms,0.04224,-2,2
+test_effect.py::test_time[standard-0.5],passed,error_ms,-0.0128,-2,2
+test_effect.py::test_time[standard-1.0],passed,error_ms,-0.20811,-2,2
+test_effect.py::test_time[tape-0.0],passed,error_ms,0.22536,-2,2
+test_effect.py::test_time[tape-0.5],passed,error_ms,0.02626,-2,2
+test_effect.py::test_time[tape-1.0],passed,error_ms,-0.40342,-2,2
+test_effect.py::test_tap,passed,tapped_error_ms,0.052625,-8,8
+test_effect.py::test_tap,passed,still_tapped_ms,0.052625,-8,8
+test_effect.py::test_tap,passed,knob_error_ms,-0.12409,-2,2
+test_effect.py::test_repeats[analog],passed,one_echo,0.0017308,0,0.03
+test_effect.py::test_repeats[analog],passed,second,0.49182,0.462,0.522
+test_effect.py::test_repeats[analog],passed,third,0.49166,0.462,0.522
+test_effect.py::test_repeats[standard],passed,one_echo,0.0014171,0,0.03
+test_effect.py::test_repeats[standard],passed,second,0.42681,0.3975,0.4575
+test_effect.py::test_repeats[standard],passed,third,0.42144,0.3975,0.4575
+test_effect.py::test_repeats[tape],passed,one_echo,0.0018364,0,0.03
+test_effect.py::test_repeats[tape],passed,second,0.47697,0.448,0.508
+test_effect.py::test_repeats[tape],passed,third,0.47612,0.448,0.508
+test_effect.py::test_full_repeats[analog],passed,peak_v,0.28315,0.2,0.5
+test_effect.py::test_full_repeats[analog],passed,growth,0.99847,0.7,1.4
+test_effect.py::test_full_repeats[analog],passed,after_off_mv,0.23054,0,0.6
+test_effect.py::test_full_repeats[standard],passed,left_mv,0.53918,0,1
+test_effect.py::test_full_repeats[tape],passed,peak_v,0.38499,0.25,0.6
+test_effect.py::test_full_repeats[tape],passed,growth,0.99793,0.7,1.4
+test_effect.py::test_full_repeats[tape],passed,after_off_mv,0.2621,0,0.6
+test_effect.py::test_type_change_and_bypass,passed,tape_mv,223.08,15,1000
+test_effect.py::test_type_change_and_bypass,passed,analog_mv,114.14,15,1000
+test_effect.py::test_type_change_and_bypass,passed,bypass_mv,0.22581,0,0.6
+test_effect.py::test_type_change_and_bypass,passed,on_again_mv,0.21124,0,0.6
+test_effect.py::test_character,passed,standard_error_db,0.0027219,0,0.5
+test_effect.py::test_character,passed,analog_error_db,0.40874,0,1
+test_effect.py::test_character,passed,tape_error_db,0.31094,0,1
+test_effect.py::test_character,passed,analog_1s_error_db,0.24295,0,1
+test_effect.py::test_tone,passed,0_error_db,0.004142,0,0.5
+test_effect.py::test_tone,passed,0.5_error_db,0.0026622,0,0.5
+test_effect.py::test_wobble[analog],passed,off_cents,0.023194,0,1
+test_effect.py::test_wobble[analog],passed,full_cents,20.132,14,27
+test_effect.py::test_wobble[standard],passed,off_cents,0.020012,0,1
+test_effect.py::test_wobble[standard],passed,full_cents,0.01788,0,1
+test_effect.py::test_wobble[tape],passed,off_cents,0.016649,0,1
+test_effect.py::test_wobble[tape],passed,full_cents,19.33,10,40
+test_effect.py::test_dry,passed,gain_db,0.0018304,-0.05,0.05
+test_effect.py::test_dry,passed,thd_pct,0.07605,0,0.15
+test_effect.py::test_echo_distortion[analog-0.5],passed,thd_pct,0.20577,0,0.5
+test_effect.py::test_echo_distortion[standard-0.15],passed,thd_pct,0.08456,0,0.15
+test_effect.py::test_echo_distortion[tape-2.5],passed,thd_pct,1.7306,0,2.5
+test_effect.py::test_level_knob,passed,0.25_db,-12.06,-12.14,-11.94
+test_effect.py::test_level_knob,passed,0.25_thd_pct,0.39558,0,0.6
+test_effect.py::test_level_knob,passed,0.5_db,0.00080714,-0.1,0.1
+test_effect.py::test_level_knob,passed,0.5_thd_pct,0.068017,0,0.15
+test_effect.py::test_level_knob,passed,1_db,12.035,11.94,12.14
+test_effect.py::test_level_knob,passed,1_thd_pct,0.048836,0,0.15
+test_effect.py::test_level_down_is_silent[0.0],passed,rms_v,0.00023626,0,0.002
+test_effect.py::test_level_down_is_silent[1.0],passed,rms_v,0.00024096,0,0.002
+test_effect.py::test_level_is_limited,passed,peak_v,1.565,1,2.3
+test_effect.py::test_level_is_limited,passed,rms_v,1.4339,0.7,1.57
+test_effect.py::test_silence[analog],passed,noise_mv,0.22517,0,0.6
+test_effect.py::test_silence[standard],passed,noise_mv,0.26384,0,0.6
+test_effect.py::test_silence[tape],passed,noise_mv,0.24726,0,0.6
+test_effect.py::test_cpu_load,passed,load_pct,11.85,0,20

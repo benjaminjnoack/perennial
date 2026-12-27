@@ -49,3 +49,8 @@ commit, what was tried and what happened, with links to the captures in
   but neither was mentioned by name. Powered as always in the guitar rig
   (`flowerbox/docs/bench.md`, "Guitar rig"). Types, settings and amp settings
   not recorded.
+- 2026-12-27 10:43: **moved to flowerbox v0.1.0**, flashed over J7 (2b15be3).
+  The effect is 73f98d5's, unchanged, and flowerbox differs only in documents
+  and `tools/update.sh`. Standard setup, no amp. `make test`: 55 passed, load
+  11.9%, no late blocks ([results](bench/2026-12-27-1043-test-results.csv),
+  [manifest](bench/MANIFEST.md)). Not played on this build.
