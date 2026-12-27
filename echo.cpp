@@ -12,13 +12,18 @@ constexpr float kPi = 3.14159265f;
 // Normal playing, 0.15 V, passes almost clean.
 constexpr float kSatLevel = 0.7f / 2.94f;
 
-// VR3 on Analog and Tape: the loop gain, up to kMaxLoopGain.
+// VR3 on Analog and Tape: the loop gain is 1 at 90% of the knob and
+// kMaxLoopGain at the top, so the last tenth runs away. SoftClip takes a
+// sine of x times kSatLevel down by about 0.222 x^2, so a gain of 1.05
+// settles where x = 0.46: 0.32 V peak.
 constexpr float kUnityAt     = 0.9f;
-constexpr float kMaxLoopGain = 0.98f; // no runaway until its level is checked
+constexpr float kMaxLoopGain = 1.05f;
 
 float LoopGain(float knob)
 {
-    return daisysp::fmin(knob / kUnityAt, kMaxLoopGain);
+    if(knob <= kUnityAt)
+        return knob / kUnityAt;
+    return 1.0f + (kMaxLoopGain - 1.0f) * (knob - kUnityAt) / (1.0f - kUnityAt);
 }
 
 float Saturate(float x)
