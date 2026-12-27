@@ -42,3 +42,10 @@ commit, what was tried and what happened, with links to the captures in
   the LEDs, clicks when changing type or time, a cold start, the 1 kHz tone in
   an FX loop.
   Left on the board: 73f98d5, the same firmware source as f2b64db.
+- 2026-12-27, by 10:24, user: **played for half an hour in the amp's FX loop: "No
+  notes. Perfect."** Not in front of the amp: it belongs in the loop, and a
+  BOSS NS-2 there was expected to cause the trouble it did with verb-garden.
+  Build not stated; last flashed was 73f98d5. No tone or clicks were reported,
+  but neither was mentioned by name. Powered as always in the guitar rig
+  (`flowerbox/docs/bench.md`, "Guitar rig"). Types, settings and amp settings
+  not recorded.
