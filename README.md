@@ -54,6 +54,15 @@ NS-2. The gate mutes the pedal's output while the echoes go on inside it, so
 they come back when the gate opens for the next note (heard on verb-garden).
 Put the delay after the suppressor.
 
+**Spread block processing:** the delay lines are in the SDRAM, and working on
+it in one burst per audio block, 1000 times a second, can put a 1 kHz tone
+into an amp's FX loop, even in bypass. So this pedal uses flowerbox's spread
+block processing (`SpreadWork()` in `effect.cpp`): the same work in 48 slices,
+evenly over each block, for 1 ms more delay from input to output. The tone was
+found on verb-garden; this pedal has had the fix from the start. How it was
+found and fixed:
+[flowerbox/docs/fx-loop-tone.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/fx-loop-tone.md).
+
 Keep the amp off while powering, restarting or flashing the pedal
 ([flowerbox/docs/pedal-kit.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/pedal-kit.md)).
 
