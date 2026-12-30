@@ -40,7 +40,7 @@ enum Knob
 //   type: SW1. Index 0 (analog) with the lever towards the USB-C ports, 1
 //         (standard) centre, 2 (tape) away from them
 //         (flowerbox/docs/pedal-kit.md "Controls in firmware").
-//   tap:  FSW1, tap tempo. The values mean nothing: every change is a tap.
+//   tap:  FSW2, tap tempo. The values mean nothing: every change is a tap.
 enum SettingIndex
 {
     SET_TYPE,
@@ -50,7 +50,7 @@ const char* const kTypeNames[] = {"analog", "standard", "tape", nullptr};
 const char* const kTapNames[]  = {"a", "b", nullptr};
 const Setting     kSettings[]  = {
     {"type", Source::kSw1, kTypeNames, 1},
-    {"tap", Source::kFsw1, kTapNames, 0},
+    {"tap", Source::kFsw2, kTapNames, 0},
     {},
 };
 
@@ -110,7 +110,7 @@ float Limit(float x)
 
 // ------------------------------------------------------------- delay time
 
-// VR5 or taps on FSW1, whichever was used last. Update() runs once per
+// VR5 or taps on FSW2, whichever was used last. Update() runs once per
 // audio block, which is 1 ms, and so counts milliseconds.
 class DelayTime
 {
@@ -216,7 +216,7 @@ void SetParams(const Params& p)
     analog.SetWobble(k[KNOB_WOBBLE]);
     tape.SetWobble(k[KNOB_WOBBLE]);
 
-    // VR5: time, 40 ms to 1 s; or FSW1, up to 2 s
+    // VR5: time, 40 ms to 1 s; or FSW2, up to 2 s
     const float ms = delay_time.Update(k[KNOB_TIME], p.setting[SET_TAP]);
     delay_ms       = ms;
     const float samples

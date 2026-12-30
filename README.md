@@ -37,9 +37,10 @@ No modules from DaisySP's LGPL part.
 | Knob 4 (VR4) | Wobble: movement of the pitch, for analog and tape. Does nothing in standard |
 | Knob 5 (VR5) | Time: 40 ms to 1 s, log scale, 200 ms at noon |
 | Knob 6 (VR6) | Tone: low-pass on the echoes, 800 Hz (dark) to 12 kHz (bright). As verb-garden |
-| Footswitch FSW1 | Tap tempo: two or more taps, 40 ms to 2 s apart, set the time. VR5 takes over again when turned |
+| Footswitch FSW1 | Each press switches the effect on or off. Bypass cuts the echoes and stops a runaway |
+| Footswitch FSW2 | Tap tempo: two or more taps, 40 ms to 2 s apart, set the time. VR5 takes over again when turned |
 | Toggle SW1 (3-position) | Type: analog (lever towards the USB-C ports) / standard (centre) / tape (away from them) |
-| Toggle SW3 | Effect on (lever away from the USB-C ports) / bypass. Bypass cuts the echoes and stops a runaway |
+| Toggle SW3 | Moving it switches the effect on (lever away from the USB-C ports) or to bypass (towards them), whatever FSW1 did before. Its position decides at power-up |
 | Toggle SW2 | Local (lever away from the USB-C ports) / remote (towards them) |
 | LED1 (red) | Lit while the effect is on |
 | LED2 (RGB) | Type: blue analog, green standard, red tape. It dips once per delay time, if that is 100 ms or more |
@@ -75,9 +76,9 @@ Over USB serial on the kit's J7, SW2 on remote
 |---------|--------|
 | `id`, `mode`, `get`, `stream <hz>`, `cpu`, `help` | As in flowerbox |
 | `set <knob> <0..1>` | `level`, `mix`, `repeats`, `wobble`, `time` or `tone` |
-| `set fx on\|off` | Effect on / bypass (SW3's job in local mode) |
+| `set fx on\|off` | Effect on / bypass (FSW1's and SW3's job in local mode) |
 | `set type analog\|standard\|tape` | Delay type (SW1's job in local mode) |
-| `set tap a\|b` | Each change is one tap (FSW1's job in local mode). After tapping, `time` counts again once it moves by more than 0.02 |
+| `set tap a\|b` | Each change is one tap (FSW2's job in local mode). After tapping, `time` counts again once it moves by more than 0.02 |
 
 ```sh
 .venv/bin/python flowerbox/tools/bench/pedal_remote.py get

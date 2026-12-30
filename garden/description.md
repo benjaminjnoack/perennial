@@ -22,10 +22,11 @@ The signal path is: analog, standard or tape → tone → mix with dry → level
 | Knob 4 | Wobble: a slow pitch sway in analog; wow, flutter and drift in tape. Does nothing in standard |
 | Knob 5 | Time, 40 ms to 1 s, 200 ms at noon |
 | Knob 6 | Tone: low-pass on the echoes, 800 Hz (dark) to 12 kHz (bright) |
-| Footswitch 1 | Tap tempo: tap twice or more to set the time, up to 2 s. Turning knob 5 takes over again |
+| Footswitch 1 | Each press switches the effect on or off |
+| Footswitch 2 | Tap tempo: tap twice or more to set the time, up to 2 s. Turning knob 5 takes over again |
 | SW1 | Type: analog (lever towards the USB-C ports), standard (centre), tape (away from them) |
 | SW2 | Local control (lever away from the USB-C ports) or remote control over USB (towards them) |
-| SW3 | Effect on (lever away from the USB-C ports) or bypass |
+| SW3 | Moving it switches the effect on (lever away from the USB-C ports) or to bypass (towards them). Its position decides at power-up |
 | LED1 | Lit while the effect is on |
 | LED2 | Type: blue for analog, green for standard, red for tape. It dips once per delay time, from 100 ms up |
 
