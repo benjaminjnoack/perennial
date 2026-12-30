@@ -66,3 +66,9 @@ commit, what was tried and what happened, with links to the captures in
   [manifest](bench/MANIFEST.md)). `ANY=1` because the checkout has the banner,
   which the release hasn't; no firmware file differs. Not played on this
   build. Left on the board: 1.0.0.
+- 2026-12-30 13:48-14:01: **FSW1 switches the effect; tap tempo is on FSW2**
+  (3b80cf9, flowerbox v0.1.0-10-gb1b6267, flashed over J7). Standard setup, no amp.
+  `make test`: 55 passed, load 11.8%, no late blocks; results not saved. By hand in
+  local mode (user, by 14:01): LED2's dips follow taps on FSW2 without LED1
+  changing, and FSW1 switches LED1 without changing the dips. Not checked:
+  stopping a runaway with FSW1, a guitar, an amp, how switching sounds.
