@@ -119,3 +119,25 @@ commit, what was tried and what happened, with links to the captures in
   [2.0.0](bench/2027-01-01-1008-noise-v2.0.0.csv),
   [second run](bench/2027-01-01-1009-noise-new-run2.csv),
   [manifest](bench/MANIFEST.md). Left on the board: fe62d55, effect off.
+- 2027-01-01, before 10:07, user, in the amp's FX loop (build not stated; last
+  flashed was fe62d55): **noisier with the mix at noon**, and about as with
+  nothing in the loop with the mix fully down or fully up. The input's hiss is
+  heard twice at noon, dry and as echoes, which add up in power; the
+  bench figures above fit that.
+- 2027-01-01 10:16-10:23: **noise gate into the delays** (da86299, flashed over
+  J7). Standard setup, no amp. `make test`: 57 passed, load 12.4%, no late blocks
+  ([results](bench/2027-01-01-1022-test-results.csv), [manifest](bench/MANIFEST.md)).
+  - Noise, no input, settings as at 10:07
+    ([results](bench/2027-01-01-1023-noise-gate.csv)): bypass and mix fully down
+    0.21 mV rms; **mix at noon 0.21 in every type**, repeats at noon or 0.8 (0.24 to
+    0.31 without the gate); mix full up 0.13 to 0.14 (0.23 to 0.26).
+  - 1 kHz through the echoes against bypass: within 0.1 dB from 30 down to 3 mV
+    peak, -4.5 dB at 2 mV, -9 at 1.5, -15 at 1 (the same gate before the commit,
+    not saved). The dry signal doesn't change.
+  - Runaway with no input, same build, not saved: at 40 ms analog and tape
+    reach 0.13 and 0.18 V rms after 11.6 s; at 200 ms nothing had built up after
+    11.6 s, and longer wasn't tried.
+  - **The tests can fail:** without the gate, `test_gate` and all three of
+    `test_silence` failed (not committed).
+  Not checked: a guitar, an amp, whether the gate can be heard on fading notes,
+  and whether the rig's own noise stays under its 3 mV. Left on the board: this.
