@@ -151,3 +151,8 @@ commit, what was tried and what happened, with links to the captures in
   [manifest](bench/MANIFEST.md)). With the gate off a 1.5 mV tone reaches the
   echoes unchanged, with it on 10 dB down. Not checked: SW4 and LED2's quick
   blinking by hand, a guitar, an amp. Left on the board: this.
+- 2027-01-01 12:11-12:14: **the Seed3's user LED shows the noise gate**, blinking while
+  it is on; LED2 no longer does (edf9d4d, flashed over J7). Standard setup, no
+  amp. `make test`: 57 passed, load 12.200%, no late blocks
+  ([results](bench/2027-01-01-1214-test-results.csv), [manifest](bench/MANIFEST.md)).
+  Not checked: the LED and SW4 by hand. Left on the board: this.
