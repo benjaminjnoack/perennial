@@ -356,11 +356,15 @@ def test_tight(pedal, noise, check):
 
 def test_gate(pedal, bench, check):
     """Quiet notes reach the delays unchanged down to 3 mV; below that they
-    fade, 3 dB for each dB. The dry signal never does."""
+    fade, 3 dB for each dB. The dry signal never does, and nothing does with
+    the gate off."""
     def gain(amp):
         return bench.tone(amp=amp, settle=1.5)["gain_db"]
     amps = (0.01, 0.004, 0.0015)
     echo = [gain(a) for a in amps]
+    pedal.set("gate", "off")
+    ungated = gain(amps[-1])
+    pedal.set("gate", "on")
     pedal.set("mix", 0.0)
     dry = gain(amps[-1])
     pedal.set("fx", "off")
@@ -368,6 +372,7 @@ def test_gate(pedal, bench, check):
     check("10_mv_db", echo[0] - bypass[0], -0.3, 0.3)
     check("4_mv_db", echo[1] - bypass[1], -0.5, 0.5)
     check("1.5_mv_db", echo[2] - bypass[2], -14, -5)
+    check("off_1.5_mv_db", ungated - bypass[2], -0.5, 0.5)
     check("dry_1.5_mv_db", dry - bypass[2], -0.5, 0.5)
 
 
