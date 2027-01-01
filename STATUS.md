@@ -72,3 +72,8 @@ commit, what was tried and what happened, with links to the captures in
   local mode (user, by 14:01): LED2's dips follow taps on FSW2 without LED1
   changing, and FSW1 switches LED1 without changing the dips. Not checked:
   stopping a runaway with FSW1, a guitar, an amp, how switching sounds.
+- 2026-12-31 19:30, released 19:47: **2.0.0 released**. The `.bin` GitHub Actions
+  built, downloaded (checksums OK) and flashed over J7 (`make release-check`):
+  `id` reports `v2.0.0`, 55 passed, load 11.8%; results not
+  saved. Standard setup, no amp. Not checked: a guitar, an amp, the controls by
+  hand, flashing it from the Community Garden. Left on the board: lotus 2.0.0.
