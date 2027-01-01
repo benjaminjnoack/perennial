@@ -77,3 +77,26 @@ commit, what was tried and what happened, with links to the captures in
   `id` reports `v2.0.0`, 55 passed, load 11.8%; results not
   saved. Standard setup, no amp. Not checked: a guitar, an amp, the controls by
   hand, flashing it from the Community Garden. Left on the board: lotus 2.0.0.
+- 2027-01-01 08:32-08:39: **knobs in signal-chain order, tight instead of level,
+  and the mix as the echoes' volume** (a15861e, flashed over J7; the last run on
+  the next commit, which adds only captures). Standard setup, no amp.
+  - `make test`: 56 passed, twice; the second run is saved
+    ([results](bench/2027-01-01-0839-test-results.csv), [manifest](bench/MANIFEST.md)).
+  - Mix at 0.25, 0.5 and 0.75, against bypass: dry 1.00, 1.00, 0.50; echo 0.50,
+    1.00, 0.99. Tight within 0.02 dB of its design; the dry signal doesn't change.
+  - **Peak output at J3**, mix at noon, time 40 ms, tight down, tone full up,
+    1 kHz. Repeats at 40 ms add up or cancel depending on the frequency, so a
+    type's worst frequency may be another one:
+
+    | State | Peak |
+    |---|---|
+    | [Bypass](bench/2027-01-01-0835-j3-bypass-150mv.png), 150 mV in | 0.154 V |
+    | [Standard, repeats at noon](bench/2027-01-01-0835-j3-standard-noon-150mv.png), 150 mV in | 0.43 V (0.31 V before, level at noon) |
+    | Repeats full, 150 mV in | [analog](bench/2027-01-01-0835-j3-analog-loudest-150mv.png) 0.23 V, [standard](bench/2027-01-01-0835-j3-standard-loudest-150mv.png) 0.89 V, [tape](bench/2027-01-01-0835-j3-tape-loudest-150mv.png) 0.47 V |
+    | Runaway, no input | [analog](bench/2027-01-01-0836-j3-analog-runaway-mix-noon-no-input.png) 0.24 V, [tape](bench/2027-01-01-0836-j3-tape-runaway-mix-noon-no-input.png) 0.37 V |
+    | [Standard, repeats full](bench/2027-01-01-0836-j3-standard-loudest-no-input.png), no input | 2 mV |
+
+  - **The tests can fail:** a build with the old equal-power mix, tight only to
+    600 Hz and the limiter at 2.2 V failed all five new tests (not committed).
+  Not checked: a guitar, an amp, the controls by hand, clicks when turning
+  tight or mix. Left on the board: this build.
