@@ -170,3 +170,10 @@ commit, what was tried and what happened, with links to the captures in
   blocks ([results](bench/2027-01-01-1850-test-results.csv), [manifest](bench/MANIFEST.md)).
   Not checked: the controls by hand, a guitar, an amp on this build; its
   firmware source is fe62d55's. Left on the board: this.
+- 2027-01-01, released 18:58: **3.0.0 released** (flowerbox v0.2.0). The `.bin` GitHub
+  Actions built, downloaded (checksums OK) and flashed over J7 (`make
+  release-check`): `id` reports `v3.0.0`, 56 passed, load 11.7%, no late blocks;
+  results not saved. Standard setup, no amp. The same firmware source was
+  played earlier the same day, and after that with the noise gate switched off.
+  Not checked: this `.bin` with a guitar or an amp, flashing it from the
+  Community Garden. Left on the board: 3.0.0.
