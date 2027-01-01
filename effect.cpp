@@ -308,8 +308,12 @@ bool SpreadWork()
 
 // LED2 shows the delay type, in daisy-driver's colours for the same
 // positions of SW1: blue analog, green standard, red tape. It dips once per
-// delay time, down to 100 ms; below that it would only flicker. While the
-// noise gate is off (SW4) it blinks quickly instead, 4 times a second.
+// delay time, down to 100 ms; below that it would only flicker.
+//
+// The Seed3's user LED blinks once a second while the noise gate is on (SW4)
+// and stays off while it is off. core/ lights the same LED for remote-control
+// traffic (flowerbox/core/remote_commands.cpp), so it is only written when the
+// blinking changes it, which leaves the traffic visible while the gate is off.
 void UpdateUi(daisy::pedal_devkit::Hardware& hw, const Params& p, bool on)
 {
     effect_on = on;
@@ -325,14 +329,20 @@ void UpdateUi(daisy::pedal_devkit::Hardware& hw, const Params& p, bool on)
     last_tap = p.setting[SET_TAP];
 
     const bool  dip        = period >= 100 && now - beat_at < 50;
-    float       brightness = dip ? 0.3f : 1.0f; // Led::Set cubes it
+    const float brightness = dip ? 0.3f : 1.0f; // Led::Set cubes it
                                                 // (libDaisy src/hid/led.cpp:32)
-    if(p.setting[SET_GATE] == 0)
-        brightness = now % 250 < 125 ? 1.0f : 0.0f;
     const int t = p.setting[SET_TYPE];
     hw.led2.Set(t == 2 ? brightness : 0.0f,
                 t == 1 ? brightness : 0.0f,
                 t == 0 ? brightness : 0.0f); // red, green, blue
     hw.led2.Update();
+
+    static bool gate_lit = false;
+    const bool  lit      = p.setting[SET_GATE] == 1 && now % 1000 < 500;
+    if(lit != gate_lit)
+    {
+        hw.seed.SetLed(lit);
+        gate_lit = lit;
+    }
 }
 } // namespace effect

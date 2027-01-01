@@ -38,13 +38,13 @@ No modules from DaisySP's LGPL part.
 | Knob 6 (VR6) | Mix: the volume of the echoes. Fully down = dry. Up to noon the dry guitar stays as loud as in bypass while the echoes come up to the same; from noon on it fades out. Fully clockwise = echoes only |
 | Footswitch FSW1 | Each press switches the effect on or off. Bypass cuts the echoes and stops a runaway |
 | Footswitch FSW2 | Tap tempo: two or more taps, 40 ms to 2 s apart, set the time. VR2 takes over again when turned |
-| Button SW4 | Noise gate on/off, for comparing: on after reset, each press toggles. LED2 blinks quickly while it is off |
+| Button SW4 | Noise gate on/off, for comparing: on after reset, each press toggles. The Seed3's user LED shows it |
 | Toggle SW1 (3-position) | Type: analog (lever towards the USB-C ports) / standard (centre) / tape (away from them) |
 | Toggle SW3 | Moving it switches the effect on (lever away from the USB-C ports) or to bypass (towards them), whatever FSW1 did before. Its position decides at power-up |
 | Toggle SW2 | Local (lever away from the USB-C ports) / remote (towards them) |
 | LED1 (red) | Lit while the effect is on |
-| LED2 (RGB) | Type: blue analog, green standard, red tape. It dips once per delay time, if that is 100 ms or more. Quick blinking: the noise gate is off (SW4) |
-| Seed3 user LED (on the module) | Remote-control traffic |
+| LED2 (RGB) | Type: blue analog, green standard, red tape. It dips once per delay time, if that is 100 ms or more |
+| Seed3 user LED (on the module) | Blinks once a second while the noise gate is on, off while it is off. Remote-control traffic lights it too |
 
 There is no level knob: the dry guitar is as loud as in bypass up to noon on
 the mix, and the mix sets the volume of the echoes. The output is clean up to

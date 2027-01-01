@@ -24,7 +24,7 @@ The signal path is: tight → noise gate → analog, standard or tape → tone �
 | Knob 6 | Mix: the volume of the echoes. Up to noon the dry guitar stays at full volume; from there it fades out, to echoes only fully up |
 | Footswitch 1 | Each press switches the effect on or off |
 | Footswitch 2 | Tap tempo: tap twice or more to set the time, up to 2 s. Turning knob 2 takes over again |
-| SW4 | Noise gate on or off, on after power-up. LED2 blinks quickly while it is off |
+| SW4 | Noise gate on or off, on after power-up. The USER LED on the Seed3 blinks while it is on |
 | SW1 | Type: analog (lever towards the USB-C ports), standard (centre), tape (away from them) |
 | SW2 | Local control (lever away from the USB-C ports) or remote control over USB (towards them) |
 | SW3 | Moving it switches the effect on (lever away from the USB-C ports) or to bypass (towards them). Its position decides at power-up |
