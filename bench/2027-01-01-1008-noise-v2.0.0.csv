@@ -1,0 +1,12 @@
+state,mix,repeats,noise_mv_rms
+bypass,,,0.2067
+analog,0.5,0.5,0.1945
+analog,0.5,0.8,0.2215
+analog,1.0,0.8,0.2311
+standard,0.5,0.5,0.2085
+standard,0.5,0.8,0.2370
+standard,1.0,0.8,0.2629
+tape,0.5,0.5,0.1966
+tape,0.5,0.8,0.2247
+tape,1.0,0.8,0.2505
+dry only,0,0.8,0.2011

@@ -100,3 +100,22 @@ commit, what was tried and what happened, with links to the captures in
     600 Hz and the limiter at 2.2 V failed all five new tests (not committed).
   Not checked: a guitar, an amp, the controls by hand, clicks when turning
   tight or mix. Left on the board: this build.
+- 2027-01-01 10:07-10:10: **noise floor against 2.0.0**, J3, no input, 20 Hz to
+  20 kHz. fe62d55, then the released v2.0.0 `.bin`, then fe62d55 again, flashed
+  over J7. Standard setup, no amp. Time at noon, tone full up, no wobble; 2.0.0
+  with the level at noon, fe62d55 with tight down. mV rms, fe62d55 as the mean
+  of its two runs, which differ by up to 0.2 dB:
+
+  | State | 2.0.0 | fe62d55 | Change |
+  |---|---|---|---|
+  | Bypass | 0.207 | 0.201 | -0.2 dB |
+  | Mix fully down | 0.201 | 0.203 | +0.1 dB |
+  | Mix and repeats at noon: analog, standard, tape | 0.195, 0.209, 0.197 | 0.237, 0.263, 0.246 | +1.7, +2.0, +1.9 dB |
+  | Mix at noon, repeats 0.8 | 0.222, 0.237, 0.225 | 0.278, 0.305, 0.297 | +2.0, +2.2, +2.4 dB |
+  | Mix full up, repeats 0.8 | 0.231, 0.263, 0.251 | 0.233, 0.262, 0.249 | none (within 0.1 dB) |
+
+  The signal is 3 dB louder at noon than before, so signal to noise is slightly
+  better. Results: [first run](bench/2027-01-01-1007-noise-new-run1.csv),
+  [2.0.0](bench/2027-01-01-1008-noise-v2.0.0.csv),
+  [second run](bench/2027-01-01-1009-noise-new-run2.csv),
+  [manifest](bench/MANIFEST.md). Left on the board: fe62d55, effect off.
