@@ -5,6 +5,27 @@ What changed in each version, newest first, in the format of
 version's release notes: write it for people who play the pedal
 ([flowerbox/docs/releasing.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/releasing.md)).
 
+## [Unreleased]
+
+### Changed
+
+- **The knobs are in the order of the signal chain**, 1 to 6: tight, time,
+  repeats, wobble, tone, mix. Only repeats and wobble are where they were.
+- **Mix is now the volume of the echoes.** Up to noon the dry guitar stays as
+  loud as in bypass; from there it fades out, to echoes only. Before, it got
+  quieter as soon as the mix went up. At noon, dry and echoes are both 3 dB
+  louder than before with the level at noon.
+
+### Added
+
+- **Tight** on knob 1: cuts the bass going into the echoes, not the dry
+  guitar's.
+
+### Removed
+
+- **The level knob.** Everything is at the volume it had with the level at
+  noon, apart from the mix. Knob 1 no longer silences the pedal or boosts it.
+
 ## [2.0.0] - 2026-12-30
 
 ### Changed

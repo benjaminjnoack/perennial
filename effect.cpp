@@ -1,11 +1,12 @@
 // perennial: a mono delay with three types on SW1: analog (bucket brigade),
-// standard (digital) and tape. The interface is flowerbox/core/effect.h. Its
-// controls follow the other pedals': VR1 level, VR2 mix, VR6 tone, LED2
-// showing SW1's position in daisy-driver's colours.
+// standard (digital) and tape. The interface is flowerbox/core/effect.h. The
+// knobs are in the order of the signal chain, VR1 to VR6: tight, time,
+// repeats, wobble, tone, mix. LED2 shows SW1's position in daisy-driver's
+// colours.
 //
 // Signal chain:
-//   guitar -> low cut (20 Hz) -> analog | standard | tape -> tone
-//   -> mix with dry -> level -> limiter
+//   guitar -> tight -> analog | standard | tape -> tone -> mix with dry
+//   -> limiter
 // All three delays (echo.h) run all the time on the same input; SW1 chooses
 // which one is heard, with a 20 ms crossfade, so changing type keeps the
 // echoes of what was just played and doesn't click.
@@ -24,16 +25,16 @@ using namespace daisysp;
 namespace effect
 {
 const char* const kKnobNames[kNumKnobs]
-    = {"level", "mix", "repeats", "wobble", "time", "tone"};
+    = {"tight", "time", "repeats", "wobble", "tone", "mix"};
 
 enum Knob
 {
-    KNOB_LEVEL,   // VR1, pot[0]
-    KNOB_MIX,     // VR2, pot[1]
+    KNOB_TIGHT,   // VR1, pot[0]
+    KNOB_TIME,    // VR2, pot[1]
     KNOB_REPEATS, // VR3, pot[2]
     KNOB_WOBBLE,  // VR4, pot[3]
-    KNOB_TIME,    // VR5, pot[4]
-    KNOB_TONE,    // VR6, pot[5]
+    KNOB_TONE,    // VR5, pot[4]
+    KNOB_MIX,     // VR6, pot[5]
 };
 
 // Settings (flowerbox/core/effect.h), in Params::setting order:
@@ -85,11 +86,10 @@ constexpr float kFullScaleVolts = 2.94f;
 constexpr float kLevelKnee      = 1.0f / kFullScaleVolts;
 constexpr float kLevelMax       = 1.5f / kFullScaleVolts;
 
-float         level    = 1.0f; // output level (VR1)
-float         dry_gain = 1.0f; // equal-power mix (VR2)
+float         dry_gain = 1.0f; // mix (VR6)
 float         wet_gain = 0.0f;
-echo::OnePole low_cut;         // keeps DC out of the delays
-echo::OnePole tone;            // low-pass on the echoes (VR6)
+echo::OnePole tight;           // high-pass into the delays (VR1)
+echo::OnePole tone;            // low-pass on the echoes (VR5)
 
 // Knob 0..1 -> value on a logarithmic scale from lo to hi
 float KnobToLog(float knob, float lo, float hi)
@@ -110,7 +110,7 @@ float Limit(float x)
 
 // ------------------------------------------------------------- delay time
 
-// VR5 or taps on FSW2, whichever was used last. Update() runs once per
+// VR2 or taps on FSW2, whichever was used last. Update() runs once per
 // audio block, which is 1 ms, and so counts milliseconds.
 class DelayTime
 {
@@ -126,7 +126,7 @@ class DelayTime
                 Tap(knob);
             last_tap_ = tap;
         }
-        // VR5 takes over from the taps once it is really turned; otherwise
+        // VR2 takes over from the taps once it is really turned; otherwise
         // it only has to move by more than its noise. That noise would
         // restart Standard's crossfade all the time.
         if(fabsf(knob - held_knob_) > (tapped_ ? 0.02f : 0.003f))
@@ -191,21 +191,24 @@ void Init(float sample_rate)
     analog.Init(line_memory[0]);
     standard.Init(line_memory[1]);
     tape.Init(line_memory[2]);
-    low_cut.SetFreq(20.0f);
 }
 
 void SetParams(const Params& p)
 {
     const float* k = p.knob;
 
-    // VR1: level, a square law: silent fully down, 0 dB at noon, +12 dB
-    // fully up, as on the other pedals.
-    level = 4.0f * k[KNOB_LEVEL] * k[KNOB_LEVEL];
+    // VR1: tight. Fully down = full bass (20 Hz, which also keeps DC out of
+    // the delays), fully clockwise = 800 Hz. daisy-driver's range.
+    tight.SetFreq(KnobToLog(k[KNOB_TIGHT], 20.0f, 800.0f));
 
-    // VR2: mix, equal-power, as on verb-garden.
-    const float mix_angle = k[KNOB_MIX] * HALFPI_F;
-    dry_gain              = cosf(mix_angle);
-    wet_gain              = sinf(mix_angle);
+    // VR2: time, 40 ms to 1 s; or FSW2, up to 2 s
+    const float ms = delay_time.Update(k[KNOB_TIME], p.setting[SET_TAP]);
+    delay_ms       = ms;
+    const float samples
+        = fclamp(ms * 0.001f * echo::kSampleRate, echo::kMinDelay, echo::kMaxDelay);
+    analog.SetTime(samples);
+    standard.SetTime(samples);
+    tape.SetTime(samples);
 
     // VR3: repeats
     analog.SetRepeats(k[KNOB_REPEATS]);
@@ -216,17 +219,16 @@ void SetParams(const Params& p)
     analog.SetWobble(k[KNOB_WOBBLE]);
     tape.SetWobble(k[KNOB_WOBBLE]);
 
-    // VR5: time, 40 ms to 1 s; or FSW2, up to 2 s
-    const float ms = delay_time.Update(k[KNOB_TIME], p.setting[SET_TAP]);
-    delay_ms       = ms;
-    const float samples
-        = fclamp(ms * 0.001f * echo::kSampleRate, echo::kMinDelay, echo::kMaxDelay);
-    analog.SetTime(samples);
-    standard.SetTime(samples);
-    tape.SetTime(samples);
-
-    // VR6: tone. Fully down = dark (800 Hz), fully clockwise = bright (12 kHz).
+    // VR5: tone. Fully down = dark (800 Hz), fully clockwise = bright (12 kHz).
     tone.SetFreq(KnobToLog(k[KNOB_TONE], 800.0f, 12000.0f));
+
+    // VR6: mix, the volume of the echoes. Up to noon the dry signal stays at
+    // 0 dB and the echoes come up to 0 dB; from there the dry signal fades
+    // out. Linear, which keeps the balance of the two within about 2 dB of
+    // the equal-power mix this had before (from 0.1 to 0.9 on the knob).
+    const float m = 2.0f * k[KNOB_MIX];
+    dry_gain      = fminf(2.0f - m, 1.0f);
+    wet_gain      = fminf(m, 1.0f);
 
     type = p.setting[SET_TYPE];
 }
@@ -235,7 +237,7 @@ float Process(float in)
 {
     gate = effect_on ? fminf(gate + kGateStep, 1.0f) : fmaxf(gate - kGateStep, 0.0f);
 
-    const float x = gate * low_cut.High(in);
+    const float x = gate * tight.High(in);
     const float out[kNumTypes]
         = {analog.Process(x, gate), standard.Process(x, gate), tape.Process(x, gate)};
 
@@ -248,7 +250,7 @@ float Process(float in)
     }
     wet = tone.Low(wet);
 
-    return Limit((dry_gain * in + wet_gain * wet) * level);
+    return Limit(dry_gain * in + wet_gain * wet);
 }
 
 // The delays work on the SDRAM, and one burst of that per audio block repeats

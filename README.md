@@ -6,13 +6,12 @@ The daisy that comes back: a mono guitar delay for the Daisy
 [Seed3](https://daisy.audio/products/seed3) in the
 [Seed3 Pedal dev kit](https://daisy.audio/products/seed3-development-kit-pedal), with
 three types on SW1: **analog** (bucket brigade), **standard** (digital) and
-**tape**. Its controls follow
-[verb-garden](https://github.com/benjaminjnoack/verb-garden)'s and
-[daisy-driver](https://github.com/benjaminjnoack/daisy-driver)'s, and LED2
-shows SW1's position in the same colours. Started from flowerbox
+**tape**. Its knobs are in the order of the signal chain, and LED2 shows
+SW1's position in
+[daisy-driver](https://github.com/benjaminjnoack/daisy-driver)'s colours. Started from flowerbox
 v0.1.0-4-gc345d7b on 2026-12-27.
 
-Chain: analog | standard | tape → tone → mix with dry → level → limiter. All
+Chain: tight → analog | standard | tape → tone → mix with dry → limiter. All
 three delays run all the time on the same input and SW1 picks which one is
 heard, with a 20 ms crossfade, so switching type keeps the echoes and doesn't
 click.
@@ -31,20 +30,24 @@ No modules from DaisySP's LGPL part.
 
 | Control | Function |
 |---------|----------|
-| Knob 1 (VR1) | Level while the effect is on, dry and echoes together: silent fully down, 0 dB at noon, +12 dB fully up. The output is clean up to 1.0 V peak and limited to 1.5 V. As verb-garden |
-| Knob 2 (VR2) | Mix: fully down = dry, fully clockwise = echoes only. Equal-power, as verb-garden |
+| Knob 1 (VR1) | Tight: high-pass into the delays, 20 Hz (full bass) to 800 Hz. The dry guitar keeps its bass. It acts on what you play next: echoes already repeating, and a runaway, stay as they are |
+| Knob 2 (VR2) | Time: 40 ms to 1 s, log scale, 200 ms at noon |
 | Knob 3 (VR3) | Repeats: one echo fully down, more as it goes up. Standard always dies away. **Analog and tape run away in the last tenth:** they feed themselves, even from the noise, and sound until you turn VR3 down or switch the effect off |
 | Knob 4 (VR4) | Wobble: movement of the pitch, for analog and tape. Does nothing in standard |
-| Knob 5 (VR5) | Time: 40 ms to 1 s, log scale, 200 ms at noon |
-| Knob 6 (VR6) | Tone: low-pass on the echoes, 800 Hz (dark) to 12 kHz (bright). As verb-garden |
+| Knob 5 (VR5) | Tone: low-pass on the echoes, 800 Hz (dark) to 12 kHz (bright) |
+| Knob 6 (VR6) | Mix: the volume of the echoes. Fully down = dry. Up to noon the dry guitar stays as loud as in bypass while the echoes come up to the same; from noon on it fades out. Fully clockwise = echoes only |
 | Footswitch FSW1 | Each press switches the effect on or off. Bypass cuts the echoes and stops a runaway |
-| Footswitch FSW2 | Tap tempo: two or more taps, 40 ms to 2 s apart, set the time. VR5 takes over again when turned |
+| Footswitch FSW2 | Tap tempo: two or more taps, 40 ms to 2 s apart, set the time. VR2 takes over again when turned |
 | Toggle SW1 (3-position) | Type: analog (lever towards the USB-C ports) / standard (centre) / tape (away from them) |
 | Toggle SW3 | Moving it switches the effect on (lever away from the USB-C ports) or to bypass (towards them), whatever FSW1 did before. Its position decides at power-up |
 | Toggle SW2 | Local (lever away from the USB-C ports) / remote (towards them) |
 | LED1 (red) | Lit while the effect is on |
 | LED2 (RGB) | Type: blue analog, green standard, red tape. It dips once per delay time, if that is 100 ms or more |
 | Seed3 user LED (on the module) | Remote-control traffic |
+
+There is no level knob: the dry guitar is as loud as in bypass up to noon on
+the mix, and the mix sets the volume of the echoes. The output is clean up to
+1.0 V peak and limited to 1.5 V.
 
 Connections: guitar into IN LEFT (J2); OUT LEFT (J3) and OUT RIGHT (J5)
 carry the same signal. 9 V centre-negative supply on the barrel jack.
@@ -75,7 +78,7 @@ Over USB serial on the kit's J7, SW2 on remote
 | Command | Effect |
 |---------|--------|
 | `id`, `mode`, `get`, `stream <hz>`, `cpu`, `help` | As in flowerbox |
-| `set <knob> <0..1>` | `level`, `mix`, `repeats`, `wobble`, `time` or `tone` |
+| `set <knob> <0..1>` | `tight`, `time`, `repeats`, `wobble`, `tone` or `mix` |
 | `set fx on\|off` | Effect on / bypass (FSW1's and SW3's job in local mode) |
 | `set type analog\|standard\|tape` | Delay type (SW1's job in local mode) |
 | `set tap a\|b` | Each change is one tap (FSW2's job in local mode). After tapping, `time` counts again once it moves by more than 0.02 |
@@ -131,8 +134,8 @@ newer flowerbox: `flowerbox/tools/update.sh`.
 ([flowerbox/docs/testing.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/testing.md)) and takes under
 three minutes. Besides the tests every pedal shares, it checks each type's
 time, repeats, filters, wobble and runaway, tapping, that echoes survive a
-type change and stop in bypass, mix, level and its limit, tone, the noise and
-the CPU load.
+type change and stop in bypass, mix, the limiter, tight and tone, the noise
+and the CPU load.
 
 ## Layout
 
