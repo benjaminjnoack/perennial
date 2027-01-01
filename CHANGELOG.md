@@ -20,11 +20,6 @@ version's release notes: write it for people who play the pedal
 
 - **Tight** on knob 1: cuts the bass going into the echoes, not the dry
   guitar's.
-- **A noise gate into the echoes**, so that the pedal's own hiss isn't heard
-  twice with the mix at noon. It only fades what is far quieter than playing,
-  and leaves the dry guitar and ringing echoes alone. A runaway with nothing
-  plugged in takes longer to build up. Button SW4 switches it off and on; the
-  Seed3's user LED blinks while it is on.
 
 ### Removed
 

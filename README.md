@@ -11,8 +11,8 @@ SW1's position in
 [daisy-driver](https://github.com/benjaminjnoack/daisy-driver)'s colours. Started from flowerbox
 v0.1.0-4-gc345d7b on 2026-12-27.
 
-Chain: tight → noise gate → analog | standard | tape → tone → mix with dry →
-limiter. All three delays run all the time on the same input and SW1 picks which one is
+Chain: tight → analog | standard | tape → tone → mix with dry → limiter. All
+three delays run all the time on the same input and SW1 picks which one is
 heard, with a 20 ms crossfade, so switching type keeps the echoes and doesn't
 click.
 
@@ -38,23 +38,16 @@ No modules from DaisySP's LGPL part.
 | Knob 6 (VR6) | Mix: the volume of the echoes. Fully down = dry. Up to noon the dry guitar stays as loud as in bypass while the echoes come up to the same; from noon on it fades out. Fully clockwise = echoes only |
 | Footswitch FSW1 | Each press switches the effect on or off. Bypass cuts the echoes and stops a runaway |
 | Footswitch FSW2 | Tap tempo: two or more taps, 40 ms to 2 s apart, set the time. VR2 takes over again when turned |
-| Button SW4 | Noise gate on/off, for comparing: on after reset, each press toggles. The Seed3's user LED shows it |
 | Toggle SW1 (3-position) | Type: analog (lever towards the USB-C ports) / standard (centre) / tape (away from them) |
 | Toggle SW3 | Moving it switches the effect on (lever away from the USB-C ports) or to bypass (towards them), whatever FSW1 did before. Its position decides at power-up |
 | Toggle SW2 | Local (lever away from the USB-C ports) / remote (towards them) |
 | LED1 (red) | Lit while the effect is on |
 | LED2 (RGB) | Type: blue analog, green standard, red tape. It dips once per delay time, if that is 100 ms or more |
-| Seed3 user LED (on the module) | Blinks once a second while the noise gate is on, off while it is off. Remote-control traffic lights it too |
+| Seed3 user LED (on the module) | Remote-control traffic |
 
 There is no level knob: the dry guitar is as loud as in bypass up to noon on
 the mix, and the mix sets the volume of the echoes. The output is clean up to
 1.0 V peak and limited to 1.5 V.
-
-**Noise gate:** the input's hiss would be heard twice with the mix at noon,
-dry and as echoes. So below 3 mV peak, 34 dB under normal playing, what goes
-into the delays fades out, 3 dB for every dB. The dry guitar and the echoes
-already repeating don't go through it. Noise above 3 mV at the input, such as
-a loud hum, still gets through (`NoiseGate` in `effect.cpp`).
 
 Connections: guitar into IN LEFT (J2); OUT LEFT (J3) and OUT RIGHT (J5)
 carry the same signal. 9 V centre-negative supply on the barrel jack.
@@ -88,7 +81,6 @@ Over USB serial on the kit's J7, SW2 on remote
 | `set <knob> <0..1>` | `tight`, `time`, `repeats`, `wobble`, `tone` or `mix` |
 | `set fx on\|off` | Effect on / bypass (FSW1's and SW3's job in local mode) |
 | `set type analog\|standard\|tape` | Delay type (SW1's job in local mode) |
-| `set gate on\|off` | Noise gate (SW4's job in local mode) |
 | `set tap a\|b` | Each change is one tap (FSW2's job in local mode). After tapping, `time` counts again once it moves by more than 0.02 |
 
 ```sh
@@ -143,13 +135,13 @@ newer flowerbox: `flowerbox/tools/update.sh`.
 three minutes. Besides the tests every pedal shares, it checks each type's
 time, repeats, filters, wobble and runaway, tapping, that echoes survive a
 type change and stop in bypass, mix, the limiter, tight and tone, the noise
-gate, the noise and the CPU load.
+and the CPU load.
 
 ## Layout
 
 | Path | What |
 |------|------|
-| `effect.cpp` | Knob names, the `type`, `tap` and `gate` settings, tap tempo, the chain, LED2 in `UpdateUi` |
+| `effect.cpp` | Knob names, the `type` and `tap` settings, tap tempo, the chain, LED2 in `UpdateUi` |
 | `echo.cpp`, `echo.h` | The three delays |
 | `delay.h` | The delay line they use |
 | `Makefile` | `TARGET`, the extra source; includes `flowerbox/pedal.mk` |

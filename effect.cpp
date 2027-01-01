@@ -5,8 +5,8 @@
 // colours.
 //
 // Signal chain:
-//   guitar -> tight -> noise gate -> analog | standard | tape -> tone
-//   -> mix with dry -> limiter
+//   guitar -> tight -> analog | standard | tape -> tone -> mix with dry
+//   -> limiter
 // All three delays (echo.h) run all the time on the same input; SW1 chooses
 // which one is heard, with a 20 ms crossfade, so changing type keeps the
 // echoes of what was just played and doesn't click.
@@ -42,21 +42,16 @@ enum Knob
 //         (standard) centre, 2 (tape) away from them
 //         (flowerbox/docs/pedal-kit.md "Controls in firmware").
 //   tap:  FSW2, tap tempo. The values mean nothing: every change is a tap.
-//   gate: SW4, whether the noise gate works. On after reset; each press
-//         toggles it. For comparing by ear.
 enum SettingIndex
 {
     SET_TYPE,
     SET_TAP,
-    SET_GATE,
 };
 const char* const kTypeNames[] = {"analog", "standard", "tape", nullptr};
 const char* const kTapNames[]  = {"a", "b", nullptr};
-const char* const kOffOn[]     = {"off", "on", nullptr};
 const Setting     kSettings[]  = {
     {"type", Source::kSw1, kTypeNames, 1},
     {"tap", Source::kFsw2, kTapNames, 0},
-    {"gate", Source::kSw4, kOffOn, 1},
     {},
 };
 
@@ -95,43 +90,6 @@ float         dry_gain = 1.0f; // mix (VR6)
 float         wet_gain = 0.0f;
 echo::OnePole tight;           // high-pass into the delays (VR1)
 echo::OnePole tone;            // low-pass on the echoes (VR5)
-
-// Keeps the input's hiss out of the delays between notes: with the mix at
-// noon it would otherwise be heard twice, dry and as echoes (STATUS.md,
-// 2027-01-01). Not a switch but an expander: below the threshold every dB
-// less in is 3 dB less out, so notes fade and nothing chatters. It follows
-// the guitar before the tight knob, so that one doesn't move the threshold.
-// The dry signal and the echoes already repeating don't go through it.
-class NoiseGate
-{
-  public:
-    void Init() { low_cut_.SetFreq(60.0f); }
-
-    void Switch(bool on) { on_ = on; }
-
-    // The gain for what goes into the delays; 1 while switched off
-    float Gain(float guitar)
-    {
-        const float a = fabsf(low_cut_.High(guitar));
-        peak_         = a > peak_ ? a : peak_ + kRelease * (a - peak_);
-        const float r = fminf(peak_ / kThreshold, 1.0f);
-        gain_ += kSmooth * ((on_ ? r * r : 1.0f) - gain_);
-        return gain_;
-    }
-
-  private:
-    // 3 mV peak: 34 dB below normal playing (150 mV) and about 4 times the
-    // peaks of the input's own noise, 0.16 mV rms
-    static constexpr float kThreshold = 0.003f / kFullScaleVolts;
-    static constexpr float kRelease   = 1.0f / (0.1f * echo::kSampleRate);   // 100 ms
-    static constexpr float kSmooth    = 1.0f / (0.001f * echo::kSampleRate); // 1 ms
-
-    echo::OnePole low_cut_;
-    bool          on_   = true;
-    float         peak_ = 0.0f;
-    float         gain_ = 0.0f;
-};
-NoiseGate noise_gate;
 
 // Knob 0..1 -> value on a logarithmic scale from lo to hi
 float KnobToLog(float knob, float lo, float hi)
@@ -233,7 +191,6 @@ void Init(float sample_rate)
     analog.Init(line_memory[0]);
     standard.Init(line_memory[1]);
     tape.Init(line_memory[2]);
-    noise_gate.Init();
 }
 
 void SetParams(const Params& p)
@@ -274,15 +231,13 @@ void SetParams(const Params& p)
     wet_gain      = fminf(m, 1.0f);
 
     type = p.setting[SET_TYPE];
-
-    noise_gate.Switch(p.setting[SET_GATE] == 1);
 }
 
 float Process(float in)
 {
     gate = effect_on ? fminf(gate + kGateStep, 1.0f) : fmaxf(gate - kGateStep, 0.0f);
 
-    const float x = gate * noise_gate.Gain(in) * tight.High(in);
+    const float x = gate * tight.High(in);
     const float out[kNumTypes]
         = {analog.Process(x, gate), standard.Process(x, gate), tape.Process(x, gate)};
 
@@ -309,11 +264,6 @@ bool SpreadWork()
 // LED2 shows the delay type, in daisy-driver's colours for the same
 // positions of SW1: blue analog, green standard, red tape. It dips once per
 // delay time, down to 100 ms; below that it would only flicker.
-//
-// The Seed3's user LED blinks once a second while the noise gate is on (SW4)
-// and stays off while it is off. core/ lights the same LED for remote-control
-// traffic (flowerbox/core/remote_commands.cpp), so it is only written when the
-// blinking changes it, which leaves the traffic visible while the gate is off.
 void UpdateUi(daisy::pedal_devkit::Hardware& hw, const Params& p, bool on)
 {
     effect_on = on;
@@ -336,13 +286,5 @@ void UpdateUi(daisy::pedal_devkit::Hardware& hw, const Params& p, bool on)
                 t == 1 ? brightness : 0.0f,
                 t == 0 ? brightness : 0.0f); // red, green, blue
     hw.led2.Update();
-
-    static bool gate_lit = false;
-    const bool  lit      = p.setting[SET_GATE] == 1 && now % 1000 < 500;
-    if(lit != gate_lit)
-    {
-        hw.seed.SetLed(lit);
-        gate_lit = lit;
-    }
 }
 } // namespace effect
