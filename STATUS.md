@@ -165,3 +165,8 @@ commit, what was tried and what happened, with links to the captures in
 - 2027-01-01: **the noise gate is taken out** (82aa466). The firmware source is
   fe62d55's again, which passed the bench tests at 08:39. Builds; **not flashed or
   tested**, the pedal wasn't connected. Last flashed: edf9d4d, with the gate.
+- 2027-01-01 18:47-18:50: **the build without the noise gate, flashed and measured**
+  (9dcbd05, over J7). Standard setup, no amp. `make test`: 56 passed, no late
+  blocks ([results](bench/2027-01-01-1850-test-results.csv), [manifest](bench/MANIFEST.md)).
+  Not checked: the controls by hand, a guitar, an amp on this build; its
+  firmware source is fe62d55's. Left on the board: this.
