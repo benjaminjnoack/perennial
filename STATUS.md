@@ -156,3 +156,12 @@ commit, what was tried and what happened, with links to the captures in
   amp. `make test`: 57 passed, load 12.200%, no late blocks
   ([results](bench/2027-01-01-1214-test-results.csv), [manifest](bench/MANIFEST.md)).
   Not checked: the LED and SW4 by hand. Left on the board: this.
+- 2027-01-01, after 12:14, user, in the amp's FX loop (build not stated; last
+  flashed was edf9d4d): **the noise gate works on the noise but spoils the
+  effect.** With it on, switching the effect on and off sounds the same; with it
+  off, the noise gets a little louder with the effect on. But the effect suffers
+  so badly and unpredictably that the gate isn't worth keeping. Settings not
+  recorded.
+- 2027-01-01: **the noise gate is taken out** (82aa466). The firmware source is
+  fe62d55's again, which passed the bench tests at 08:39. Builds; **not flashed or
+  tested**, the pedal wasn't connected. Last flashed: edf9d4d, with the gate.
