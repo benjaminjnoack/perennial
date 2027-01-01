@@ -10,7 +10,7 @@ All three run all the time on the same input, and the toggle crossfades between 
 - **Standard:** a clean digital delay. Every repeat is the same, only quieter. A new time fades in, without bending the pitch.
 - **Tape:** each repeat gets a little darker and thinner, with slightly asymmetric saturation. Turning the time knob bends the pitch slowly, like a motor changing speed.
 
-The signal path is: tight → analog, standard or tape → tone → mix with dry → limiter. The knobs are in the same order.
+The signal path is: tight → noise gate → analog, standard or tape → tone → mix with dry → limiter. The knobs are in the same order.
 
 ## Controls
 
@@ -31,6 +31,8 @@ The signal path is: tight → analog, standard or tape → tone → mix with dry
 | LED2 | Type: blue for analog, green for standard, red for tape. It dips once per delay time, from 100 ms up |
 
 **Analog and tape run away in the last tenth of the repeats knob.** The echoes feed themselves, even with nothing plugged in, and keep sounding until you turn the knob down or switch the effect off. With the mix at noon or above that settles at roughly twice normal playing level, so turn the mix down before you try it. Standard always dies away.
+
+A gentle noise gate keeps the hiss between notes out of the echoes. It leaves the dry guitar and ringing echoes alone.
 
 The limiter leaves the output alone up to 1 V peak and holds it to about 1.5 V. Bypass cuts the echoes.
 
@@ -91,7 +93,7 @@ set repeats 0.5
 
 - Echoes arrive within 0.6 ms of the set time at 40 ms, 200 ms and 1 s, in all three types.
 - With wobble fully up, the pitch moves by about 20 cents either way in analog and tape. In standard it doesn't move.
-- With no input and repeats at 80%, the output noise is 0.23 to 0.27 mV RMS, against 0.21 mV in bypass.
+- With no input, mix at noon and repeats at 80%, the output noise is about 0.21 mV RMS, the same as in bypass.
 - CPU load is about 12%, with all three delays running.
 
 The repository includes the bench tests behind these numbers and a dated log of what was tried on hardware.

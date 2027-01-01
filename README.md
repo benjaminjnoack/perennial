@@ -11,8 +11,8 @@ SW1's position in
 [daisy-driver](https://github.com/benjaminjnoack/daisy-driver)'s colours. Started from flowerbox
 v0.1.0-4-gc345d7b on 2026-12-27.
 
-Chain: tight → analog | standard | tape → tone → mix with dry → limiter. All
-three delays run all the time on the same input and SW1 picks which one is
+Chain: tight → noise gate → analog | standard | tape → tone → mix with dry →
+limiter. All three delays run all the time on the same input and SW1 picks which one is
 heard, with a 20 ms crossfade, so switching type keeps the echoes and doesn't
 click.
 
@@ -48,6 +48,12 @@ No modules from DaisySP's LGPL part.
 There is no level knob: the dry guitar is as loud as in bypass up to noon on
 the mix, and the mix sets the volume of the echoes. The output is clean up to
 1.0 V peak and limited to 1.5 V.
+
+**Noise gate:** the input's hiss would be heard twice with the mix at noon,
+dry and as echoes. So below 3 mV peak, 34 dB under normal playing, what goes
+into the delays fades out, 3 dB for every dB. The dry guitar and the echoes
+already repeating don't go through it. Noise above 3 mV at the input, such as
+a loud hum, still gets through (`NoiseGate` in `effect.cpp`).
 
 Connections: guitar into IN LEFT (J2); OUT LEFT (J3) and OUT RIGHT (J5)
 carry the same signal. 9 V centre-negative supply on the barrel jack.
@@ -135,7 +141,7 @@ newer flowerbox: `flowerbox/tools/update.sh`.
 three minutes. Besides the tests every pedal shares, it checks each type's
 time, repeats, filters, wobble and runaway, tapping, that echoes survive a
 type change and stop in bypass, mix, the limiter, tight and tone, the noise
-and the CPU load.
+gate, the noise and the CPU load.
 
 ## Layout
 

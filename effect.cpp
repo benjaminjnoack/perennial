@@ -5,8 +5,8 @@
 // colours.
 //
 // Signal chain:
-//   guitar -> tight -> analog | standard | tape -> tone -> mix with dry
-//   -> limiter
+//   guitar -> tight -> noise gate -> analog | standard | tape -> tone
+//   -> mix with dry -> limiter
 // All three delays (echo.h) run all the time on the same input; SW1 chooses
 // which one is heard, with a 20 ms crossfade, so changing type keeps the
 // echoes of what was just played and doesn't click.
@@ -90,6 +90,40 @@ float         dry_gain = 1.0f; // mix (VR6)
 float         wet_gain = 0.0f;
 echo::OnePole tight;           // high-pass into the delays (VR1)
 echo::OnePole tone;            // low-pass on the echoes (VR5)
+
+// Keeps the input's hiss out of the delays between notes: with the mix at
+// noon it would otherwise be heard twice, dry and as echoes (STATUS.md,
+// 2027-01-01). Not a switch but an expander: below the threshold every dB
+// less in is 3 dB less out, so notes fade and nothing chatters. It follows
+// the guitar before the tight knob, so that one doesn't move the threshold.
+// The dry signal and the echoes already repeating don't go through it.
+class NoiseGate
+{
+  public:
+    void Init() { low_cut_.SetFreq(60.0f); }
+
+    // The gain for what goes into the delays
+    float Gain(float guitar)
+    {
+        const float a = fabsf(low_cut_.High(guitar));
+        peak_         = a > peak_ ? a : peak_ + kRelease * (a - peak_);
+        const float r = fminf(peak_ / kThreshold, 1.0f);
+        gain_ += kSmooth * (r * r - gain_);
+        return gain_;
+    }
+
+  private:
+    // 3 mV peak: 34 dB below normal playing (150 mV) and about 4 times the
+    // peaks of the input's own noise, 0.16 mV rms
+    static constexpr float kThreshold = 0.003f / kFullScaleVolts;
+    static constexpr float kRelease   = 1.0f / (0.1f * echo::kSampleRate);   // 100 ms
+    static constexpr float kSmooth    = 1.0f / (0.001f * echo::kSampleRate); // 1 ms
+
+    echo::OnePole low_cut_;
+    float         peak_ = 0.0f;
+    float         gain_ = 0.0f;
+};
+NoiseGate noise_gate;
 
 // Knob 0..1 -> value on a logarithmic scale from lo to hi
 float KnobToLog(float knob, float lo, float hi)
@@ -191,6 +225,7 @@ void Init(float sample_rate)
     analog.Init(line_memory[0]);
     standard.Init(line_memory[1]);
     tape.Init(line_memory[2]);
+    noise_gate.Init();
 }
 
 void SetParams(const Params& p)
@@ -237,7 +272,7 @@ float Process(float in)
 {
     gate = effect_on ? fminf(gate + kGateStep, 1.0f) : fmaxf(gate - kGateStep, 0.0f);
 
-    const float x = gate * tight.High(in);
+    const float x = gate * noise_gate.Gain(in) * tight.High(in);
     const float out[kNumTypes]
         = {analog.Process(x, gate), standard.Process(x, gate), tape.Process(x, gate)};
 
