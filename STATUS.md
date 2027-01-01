@@ -141,3 +141,13 @@ commit, what was tried and what happened, with links to the captures in
     `test_silence` failed (not committed).
   Not checked: a guitar, an amp, whether the gate can be heard on fading notes,
   and whether the rig's own noise stays under its 3 mV. Left on the board: this.
+- 2027-01-01, by 11:04, user, in the guitar rig (build not stated; last flashed
+  was da86299): the noise gate appears to work. **Echoes of fading notes may be
+  cut short**, like the pedals in the NS-2's loop; hard to tell. Settings and the
+  level in the FX loop not recorded.
+- 2027-01-01 11:04-11:07: **SW4 switches the gate, for comparing** (7dce53c,
+  flashed over J7). Standard setup, no amp. `make test`: 57 passed, load 12.2%, no
+  late blocks ([results](bench/2027-01-01-1107-test-results.csv),
+  [manifest](bench/MANIFEST.md)). With the gate off a 1.5 mV tone reaches the
+  echoes unchanged, with it on 10 dB down. Not checked: SW4 and LED2's quick
+  blinking by hand, a guitar, an amp. Left on the board: this.
